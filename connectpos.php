@@ -5,7 +5,7 @@
  * Description: An plugin to add wc_rp obj to metadata arr of customers.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.07.01
+ * version: 21.08.05
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
