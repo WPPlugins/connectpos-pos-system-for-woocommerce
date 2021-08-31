@@ -1,11 +1,11 @@
 <?php
 
 /**
- * Plugin Name: WooCommerce POS system by ConnectPOS
+ * Plugin Name: WooCommerce POS Plugin | Point of Sale by ConnectPOS
  * Description: An plugin to add wc_rp obj to metadata arr of customers.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.08.17
+ * version: 21.08.20
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -183,7 +183,7 @@ class WooCommerceByConnectPOS
 						array(
 							'code' => $_wc_gc_code[0]->meta_value
 						),
-						array('%d'),
+						array('%f'),
 						array('%s')
 					);
 				}

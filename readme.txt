@@ -1,51 +1,52 @@
-=== WooCommerce POS system by ConnectPOS ===
+=== WooCommerce POS Plugin | Point of Sale by ConnectPOS ===
 Contributors: nssoldier, connectretail
-Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, ecommerce, e-commerce, store, woo commerce, woocommerce
+Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce
 Requires at least: 5.4.0
-Tested up to: 5.7.2
+Tested up to: 5.8
 Requires PHP: 7.0
-Stable tag: 21.08.17
+Stable tag: 21.08.20
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-Enjoy a seamless omnichannel experience with ConnectPOS. As the leading Point-of-Sale system for WooCommerce retailers, the ConnectPOS POS plugin for WooCommerce instantly updates products, orders and inventory between online and offline platforms. 
+ConnectPOS is a Point of Sale (POS) tailor-made for WooCommerce users. With the POS system, retailers can enjoy a seamless omnichannel experience with ConnectPOS. As the leading Point-of-Sale system for WooCommerce retailers, the ConnectPOS POS plugin for WooCommerce instantly updates products, orders, and inventory between online and offline platforms. 
 
-ConnectPOS Features
-	- Compatible with both PC and mobile devices (PC POS, Android POS and iOS POS)
-	- 100% real-time synchronization between POS system and WooCommerce. Synced data includes products, orders, customers, tax info, and other settings
-	- Accept multiple payment methods: Cash, Credit cards, Gift cards, or third-party payment providers
-	- Limitless customization capabilities: Integrate with secured payment gateways, loyalty and engagement platform, ERP and inventory management system, etc.
-	- Manage multiple locations right within the app
-	- No additional transaction fee
+ConnectPOS POS Plugin Features
+- ConnectPOS POS integration is compatible with both PC and mobile devices (PC POS, Android POS, and iOS POS)
+- ConnectPOS ensures 100% real-time synchronization between the POS system and WooCommerce. Synced data includes products, orders, customers, tax info, and other settings
+- The POS plugin accepts multiple payment methods: Cash, Credit cards, Gift cards, or Store Credit
+- ConnectPOS POS integration has limitless customization capabilities: Integrate with secured payment gateways, loyalty and engagement platform, ERP and inventory management system, etc.
+- ConnectPOS supports managing multiple locations right within the app
+- No additional transaction fee is required when using the ConnectPOS POS system
 
-How ConnectPOS' WooCommmerce POS system transforms your business
+How ConnectPOS' WooCommmerce point of sale system transforms your business
 
-Fast & Convenient Selling
-	- Update data real-time cross-platform
-	- Buy online, pick up in-store
-	- Refund and Exchange
-	- Allow custom sales: Create orders with products that are not available in your stores
-	- Scan barcode to add products to the cart
-	- Save Cart / Create Draft Orders
-	- Select how to fulfil orders
+A Point of Sale System with Fast & Convenient Selling
+- Update data real-time cross-platform
+- Buy online, pick up in-store
+- Refund and Exchange within POS integration for WooCommerce
+- Advanced orders: Draft orders, out-of-stock orders, custom sales, etc.
+- Scan barcode to add products to the cart
+- Save Cart / Create Draft Orders
+- Select how to fulfil orders
 
-Seamless checkout process
-	- Allow split payments and partial payments
-	- Integrate with multiple payment gateways, such as PayPal, IZettle, Authorize.net
-	- Support offline mode: Use ConnectPOS even when there's no Internet
-	- Allow transactions with gift cards and reward points
-	- Support multiple promotion rules
+A Point of Sale Integration Supporting Seamless Checkout Process
+- Allow split payments and partial payments
+- Integrate with 20+ payment gateways, such as PayPal, IZettle, Authorize.net
+- Support offline mode: Use POS app even when there's no Internet
+- Allow transactions with gift cards and reward points
+- Support multiple promotion rules
+- Integrate with Loyalty programs and Gift card 
 
-Omnichannel POS system
-	- Manage multiple locations
-	- Adjust inventory and stock-taking
-	- Support second screen for customers
+An Omnichannel Point of Sale system
+- Manage multiple locations
+- Adjust inventory and stock-taking
+- Support the second screen for customers
 
 ==Demo and Guidance==
 
-Read our [guidance on how to set up](https://www.connectpos.com/knowledgebase/integrate-connectpos-with-woocommerce-plugin/) ConnectPOS' WooCommerce POS system. 
+Read our [guidance on how to set up](https://www.connectpos.com/knowledgebase/integrate-connectpos-with-woocommerce-plugin/) ConnectPOS' WooCommerce POS integration. 
 [View our demo store](https://retail.connectpos.com/?_bt=eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaEpJaHB5WlhSaGFXd3VZMjl1Ym1WamRIQnZjeTVqYjIwR09nWkZWQT09IiwiZXhwIjoiMjAyMS0wNi0yOFQxNToyODoyNC43MzVaIiwicHVyIjoicGVybWFuZW50X3Bhc3N3b3JkX2J5cGFzcyJ9fQ%3D%3D--3513e750d6314628d794189c61ba2adcaf668bc1#/login-token/3G-UzwnQMDO8p_EwCD3HX54) for more information. To understand how to set up our WooCommerce POS plugin, [visit our knowledge base](https://www.connectpos.com/knowledgebase/). 
 
 ==Feedback and Support==
@@ -85,12 +86,14 @@ We are always ready to support your performance 24/7. If you encounter any issue
 * Create API get timezone of WP
 = 21.08.17 =
 * Fix cannot active plugin if not exists any record related to reward points
+= 21.08.20 =
+* Fix remaining giftcard is rounded after redeeming
 
 == Screenshots ==
 
-1. General sell screen for WooCommerce ConnectPOS.
-2. Product details in WooCommerce ConnectPOS.
-3. Choose payment methods when completing the transaction in POS.
-4. View order history within ConnectPOS
-5. Create customized receipt within ConnectPOS
-6. Multiple integrated payment methods for retailers
+1. General sell screen for WooCommerce ConnectPOS POS system.
+2. Product details in WooCommerce ConnectPOS POS integration.
+3. Choose payment methods when completing the transaction in the POS plugin.
+4. View order history within ConnectPOS POS app.
+5. Create customized receipt within ConnectPOS POS app.
+6. Multiple integrated payment methods for retailers when using ConnectPOS POS integration.
