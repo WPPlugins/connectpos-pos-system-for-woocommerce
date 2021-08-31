@@ -5,7 +5,7 @@
  * Description: An plugin to add wc_rp obj to metadata arr of customers.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.08.05
+ * version: 21.08.17
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -40,12 +40,12 @@ class WooCommerceByConnectPOS
 						$_data = array(
 							'user_id'        => $users[$i]->ID,
 							'meta_key'         => 'wc_rp',
-							'meta_value' => WC_Points_Rewards_Manager::get_users_points($users[$i]->ID),
+							'meta_value' => WC_Points_Rewards_Manager::get_users_points($users[$i]->ID)
 						);
 						$format = array(
 							'%d',
 							'%s',
-							'%d',
+							'%d'
 						);
 						$wpdb->insert(
 							$wpdb->usermeta,
@@ -67,21 +67,21 @@ class WooCommerceByConnectPOS
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'reward-points-options', array(
 				'methods' => 'GET', // array( 'GET', 'POST', 'PUT', )
-				'callback' => array($this, 'wcbcp_get_reward_points_options'),
+				'callback' => array($this, 'wcbcp_get_reward_points_options')
 			));
 			new WC_REST_Authentication();
 		});
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'order-refunds', array(
 				'methods' => 'GET', // array( 'GET', 'POST', 'PUT', )
-				'callback' => array($this, 'wcbcp_get_refund_orders'),
+				'callback' => array($this, 'wcbcp_get_refund_orders')
 			));
 			new WC_REST_Authentication();
 		});
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'timezone', array(
 				'methods' => 'GET', // array( 'GET', 'POST', 'PUT', )
-				'callback' => array($this, 'wcbcp_get_current_timezone'),
+				'callback' => array($this, 'wcbcp_get_current_timezone')
 			));
 			new WC_REST_Authentication();
 		});
@@ -108,11 +108,11 @@ class WooCommerceByConnectPOS
 				$wpdb->update(
 					$wpdb->usermeta,
 					array(
-						'meta_value' => $point,
+						'meta_value' => $point
 					),
 					array(
 						'user_id' => $user_id,
-						'meta_key' => 'wc_rp',
+						'meta_key' => 'wc_rp'
 					),
 					array('%d'),
 					array('%d', '%s')
@@ -123,8 +123,8 @@ class WooCommerceByConnectPOS
 					array(
 						'meta_value' => $point,
 						'user_id' => $user_id,
-						'meta_key' => 'wc_rp',
-					),
+						'meta_key' => 'wc_rp'
+					)
 				);
 			}
 			do_action('woocommerce_update_customer', $customer->get_id(), $customer);
@@ -178,10 +178,10 @@ class WooCommerceByConnectPOS
 					$wpdb->update(
 						$wpdb->prefix . 'woocommerce_gc_cards',
 						array(
-							'remaining' => floatval($code_detail[0]->remaining) - floatval($_wc_gc_redeemed[0]->meta_value),
+							'remaining' => floatval($code_detail[0]->remaining) - floatval($_wc_gc_redeemed[0]->meta_value)
 						),
 						array(
-							'code' => $_wc_gc_code[0]->meta_value,
+							'code' => $_wc_gc_code[0]->meta_value
 						),
 						array('%d'),
 						array('%s')
@@ -215,11 +215,11 @@ class WooCommerceByConnectPOS
 				$wpdb->update(
 					$wpdb->postmeta,
 					array(
-						'meta_value' => strval($point + floatval($_cart_discount->meta_value)),
+						'meta_value' => strval($point + floatval($_cart_discount->meta_value))
 					),
 					array(
 						'post_id' => $order_id,
-						'meta_key' => '_cart_discount',
+						'meta_key' => '_cart_discount'
 					),
 					array('%s'),
 					array('%d', '%s')
@@ -227,11 +227,11 @@ class WooCommerceByConnectPOS
 				$wpdb->update(
 					$wpdb->postmeta,
 					array(
-						'meta_value' => $point_earned,
+						'meta_value' => $point_earned
 					),
 					array(
 						'post_id' => $order_id,
-						'meta_key' => '_wc_points_earned',
+						'meta_key' => '_wc_points_earned'
 					),
 					array('%s'),
 					array('%d', '%s')
@@ -244,7 +244,7 @@ class WooCommerceByConnectPOS
 					),
 					array(
 						'user_id' => $order->customer_id,
-						'meta_key' => 'wc_rp',
+						'meta_key' => 'wc_rp'
 					),
 					array('%d'),
 					array('%d', '%s')
@@ -255,17 +255,17 @@ class WooCommerceByConnectPOS
 						'user_id' => $order->customer_id,
 						'points'   => floatval($wc_points_redeemed[0]->meta_value),
 						'type'   => 'order-redeem',
-						'order_id'   => $order_id,
+						'order_id'   => $order_id
 					)
 				);
 				$wpdb->update(
 					$wpdb->prefix . 'wc_points_rewards_user_points_log',
 					array(
-						'points'   => $point_earned,
+						'points'   => $point_earned
 					),
 					array(
 						'type'   => 'order-placed',
-						'order_id'   => $order_id,
+						'order_id'   => $order_id
 					),
 					array('%d'),
 					array('%s', '%d')
@@ -276,18 +276,18 @@ class WooCommerceByConnectPOS
 						'user_id' => $order->customer_id,
 						'points'   => $point_earned,
 						'points_balance' => -floatval($wc_points_redeemed[0]->meta_value),
-						'order_id'   => $order_id,
+						'order_id'   => $order_id
 					)
 				);
 				if (count($order_total)) {
 					$wpdb->update(
 						$wpdb->postmeta,
 						array(
-							'meta_value' => floatval($order_total[0]->meta_value) - floatval($point),
+							'meta_value' => floatval($order_total[0]->meta_value) - floatval($point)
 						),
 						array(
 							'post_id' => $order_id,
-							'meta_key' => '_order_total',
+							'meta_key' => '_order_total'
 						),
 						array('%s'),
 						array('%d', '%s')
@@ -342,7 +342,7 @@ class WooCommerceByConnectPOS
 						'key' => $_refunded_item_id[0]->meta_key,
 						'value' => $_refunded_item_id[0]->meta_value,
 						'display_key' => $_refunded_item_id[0]->meta_key,
-						'display_value' => $_refunded_item_id[0]->meta_value,
+						'display_value' => $_refunded_item_id[0]->meta_value
 					);
 
 					$line_items[] = array(
@@ -358,7 +358,7 @@ class WooCommerceByConnectPOS
 						'product_id'       => $item->get_variation_id() ? $item->get_variation_id() : $item->get_product_id(),
 						'sku'              => is_object($product) ? $product->get_sku() : null,
 						'meta_data'             => array($meta),
-						'refunded_item_id' => (int) $item->get_meta('refunded_item_id'),
+						'refunded_item_id' => (int) $item->get_meta('refunded_item_id')
 					);
 				}
 
@@ -367,7 +367,7 @@ class WooCommerceByConnectPOS
 					'created_at' => $refund->get_date_created() ? $refund->get_date_created() . '' : 0,
 					'amount'     => wc_format_decimal($refund->get_amount(), 2),
 					'reason'     => $refund->get_reason(),
-					'line_items' => $line_items,
+					'line_items' => $line_items
 				);
 
 				return $order_refund;
