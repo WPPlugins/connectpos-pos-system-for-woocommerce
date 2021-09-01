@@ -5,7 +5,7 @@
  * Description: An plugin to add wc_rp obj to metadata arr of customers.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.08.20
+ * version: 21.08.31
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -57,6 +57,29 @@ class WooCommerceByConnectPOS
 			}
 		}
 
+		add_action('rest_api_init', function () {
+			if (class_exists('Polylang_Woocommerce')) {
+				register_rest_field(
+					'product',
+					'meta_data',
+					array(
+						'get_callback'    => array($this, 'prepare_locale_for_product'),
+						'update_callback'    => array($this, 'update_locale_for_product'),
+						'schema'          => array(
+							'type' => 'array'
+						)
+					)
+				);
+			}
+		});
+		// add_filter( 'rest_prepare_post', 'my_rest_prepare_post', 10, 3 );
+		add_action('rest_api_init', function () {
+			register_rest_route('wc/v3', 'test-phat', array(
+				'methods' => WP_REST_SERVER::READABLE, // array( 'GET', 'POST', 'PUT', )
+				'callback' => array($this, 'wcbcp_test_phat')
+			));
+			new WC_REST_Authentication();
+		});
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'gift-card', array(
 				'methods' => WP_REST_SERVER::READABLE, // array( 'GET', 'POST', 'PUT', )
@@ -434,6 +457,26 @@ class WooCommerceByConnectPOS
 		}
 
 		return $code_detail[0];
+	}
+
+	function prepare_locale_for_product($object)
+	{
+		$url_path = parse_url($object['permalink'])['path'];
+		$url_path_arr = explode("/", trim($url_path));
+		$locale = pll_default_language();
+		for ($i = 0; $i < count($url_path_arr); $i++) {
+			if ($url_path_arr[$i] == 'product' && strlen($url_path_arr[$i - 1]) == 2) {
+				$locale = $url_path_arr[$i - 1];
+			}
+		}
+
+		$meta = $object['meta_data'];
+		$meta[count($meta)] = array(
+			'key' => 'locale',
+			'value' => $locale
+		);
+
+		return $meta;
 	}
 }
 
