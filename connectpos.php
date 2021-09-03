@@ -5,7 +5,7 @@
  * Description: An plugin to add wc_rp obj to metadata arr of customers.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.08.31
+ * version: 21.09.03
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -24,6 +24,7 @@ defined('ABSPATH') || exit;
 
 class WooCommerceByConnectPOS
 {
+	public $locale = '';
 	public function __construct()
 	{
 		global $wpdb;
@@ -63,7 +64,7 @@ class WooCommerceByConnectPOS
 					'product',
 					'meta_data',
 					array(
-						'get_callback'    => array($this, 'prepare_locale_for_product'),
+						'get_callback'    => array($this, 'wcbcp_prepare_locale_for_product'),
 						'update_callback'    => array($this, 'update_locale_for_product'),
 						'schema'          => array(
 							'type' => 'array'
@@ -71,14 +72,6 @@ class WooCommerceByConnectPOS
 					)
 				);
 			}
-		});
-		// add_filter( 'rest_prepare_post', 'my_rest_prepare_post', 10, 3 );
-		add_action('rest_api_init', function () {
-			register_rest_route('wc/v3', 'test-phat', array(
-				'methods' => WP_REST_SERVER::READABLE, // array( 'GET', 'POST', 'PUT', )
-				'callback' => array($this, 'wcbcp_test_phat')
-			));
-			new WC_REST_Authentication();
 		});
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'gift-card', array(
@@ -114,7 +107,8 @@ class WooCommerceByConnectPOS
 		add_action('wc_points_rewards_after_increase_points', array($this, 'wcbcp_change_wc_rp'), 10, 1);
 		add_action('wc_points_rewards_after_reduce_points', array($this, 'wcbcp_change_wc_rp'), 10, 1);
 		add_action('woocommerce_order_status_changed', array($this, 'wcbcp_calculate_order_total'), 10, 1);
-		add_action('woocommerce_update_order', array($this, 'wcbcp_calculate_gc_after_create_order'), 10, 1);
+		add_action('woocommerce_new_order', array($this, 'wcbcp_email_setup_locale'), 10, 1);
+		add_action('woocommerce_update_order', array($this, 'wcbcp_update_metadata_after_create_order'), 10, 1);
 		add_filter('woocommerce_adjust_non_base_location_prices', '__return_false');
 		add_filter('woocommerce_order_hide_zero_taxes', '__return_false');
 	}
@@ -154,12 +148,12 @@ class WooCommerceByConnectPOS
 		}
 	}
 
-	public function wcbcp_calculate_gc_after_create_order($order_id)
+	public function wcbcp_update_metadata_after_create_order($order_id)
 	{
 		if (class_exists('WC_Customer')) {
-			remove_action('woocommerce_update_order', array($this, 'wcbcp_calculate_gc_after_create_order'), 10);
-
 			global $wpdb;
+
+			remove_action('woocommerce_update_order', array($this, 'wcbcp_update_metadata_after_create_order'), 10);
 			$query = "SELECT * FROM {$wpdb->postmeta} WHERE meta_key = %s AND post_id=%d";
 			$_wc_gc_code = $wpdb->get_results($wpdb->prepare($query, '_wc_gc_code', $order_id));
 			$query = "SELECT * FROM {$wpdb->postmeta} WHERE meta_key = %s AND post_id=%d";
@@ -179,7 +173,7 @@ class WooCommerceByConnectPOS
 					$wpdb->insert(
 						'wp_woocommerce_gc_activity',
 						array(
-							'user_id' => $customer->id,
+							'user_id' => $customer->get_id(),
 							'user_email' => $customer->email,
 							'type'   => 'used',
 							'object_id'   => $order_id,
@@ -214,6 +208,53 @@ class WooCommerceByConnectPOS
 		}
 	}
 
+	public function wcbcp_plugin_locale()
+	{
+		return $this->locale;
+	}
+
+	public function wcbcp_email_setup_locale($order_id)
+	{
+		if (class_exists('Polylang_Woocommerce')) {
+			global $wpdb;
+			$query = "SELECT * FROM {$wpdb->postmeta} WHERE meta_key = %s AND post_id=%d";
+			$locale = $wpdb->get_results($wpdb->prepare($query, 'locale', $order_id));
+			if ($locale && count($locale) > 0) {
+				$locale_value = $locale[0]->meta_value;
+				$query = "SELECT * FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s AND description LIKE CONCAT('%',%s,'%',%s,'%')";
+				$language_term = $wpdb->get_results($wpdb->prepare($query, 'language', 'locale', $locale_value));
+				if ($language_term && count($language_term) > 0) {
+					$language_term_id = $language_term[0]->term_taxonomy_id;
+					$query = "SELECT * FROM {$wpdb->term_relationships} WHERE object_id = %d AND term_taxonomy_id = %d";
+					$term_relationship = $wpdb->get_results($wpdb->prepare($query, $order_id, $language_term_id));
+					if (count($term_relationship) == 0) {
+						add_filter('woocommerce_email_setup_locale', '__return_true', 100);
+						$list_locale = pll_languages_list(array(
+							'fields' => 'locale'
+						));
+						for ($i = 0; $i < count($list_locale); $i++) {
+							$elem = $list_locale[$i];
+							$locale_lang = explode("_", $elem)[0];
+							if ($locale_lang == $locale_value) {
+								$this->locale = $elem;
+								add_filter('plugin_locale', array($this, 'wcbcp_plugin_locale'), 100);
+								add_filter('locale', array($this, 'wcbcp_plugin_locale'), 100);
+							}
+						}
+
+						$wpdb->insert(
+							'wp_term_relationships',
+							array(
+								'object_id' => $order_id,
+								'term_taxonomy_id' => $language_term_id,
+								'term_order'   => 0
+							)
+						);
+					}
+				}
+			}
+		}
+	}
 	public function wcbcp_calculate_order_total($order_id)
 	{
 		if (class_exists('WC_Customer') && class_exists('WC_Points_Rewards_Manager')) {
@@ -459,14 +500,19 @@ class WooCommerceByConnectPOS
 		return $code_detail[0];
 	}
 
-	function prepare_locale_for_product($object)
+	function wcbcp_prepare_locale_for_product($object)
 	{
-		$url_path = parse_url($object['permalink'])['path'];
+		$url_permalink = parse_url($object['permalink']);
+		$url_path = $url_permalink['path'];
 		$url_path_arr = explode("/", trim($url_path));
 		$locale = pll_default_language();
-		for ($i = 0; $i < count($url_path_arr); $i++) {
-			if ($url_path_arr[$i] == 'product' && strlen($url_path_arr[$i - 1]) == 2) {
-				$locale = $url_path_arr[$i - 1];
+		$url_path_arr_length = count($url_path_arr);
+		for ($i = 0; $i < $url_path_arr_length; $i++) {
+			$elem = $url_path_arr[$i];
+			$previous_elem = $url_path_arr[$i - 1];
+			$previous_elem_length = strlen($previous_elem);
+			if ($elem == 'product' && $previous_elem_length == 2) {
+				$locale = $previous_elem;
 			}
 		}
 

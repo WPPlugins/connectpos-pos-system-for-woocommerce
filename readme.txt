@@ -4,7 +4,7 @@ Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichann
 Requires at least: 5.4.0
 Tested up to: 5.8
 Requires PHP: 7.0
-Stable tag: 21.08.31
+Stable tag: 21.09.03
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,8 @@ We are always ready to support your performance 24/7. If you encounter any issue
 * Fix remaining giftcard is rounded after redeeming
 = 21.08.31 =
 * Prepare locale for product API
+= 21.09.03 =
+* Save locale for order from API
 
 == Screenshots ==
 
