@@ -1,11 +1,11 @@
 <?php
 
 /**
- * Plugin Name: WooCommerce POS Plugin | Point of Sale by ConnectPOS
- * Description: An plugin to add wc_rp obj to metadata arr of customers.
+ * Plugin Name: ConnectPOS Point of Sale | WooCommerce POS Plugin
+ * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.09.03
+ * version: 21.09.09
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -13,6 +13,7 @@
 
 namespace ConnectPOS;
 
+use Exception;
 use WC_API_Exception;
 use WC_Customer;
 use WC_Points_Rewards_Manager;
@@ -363,7 +364,7 @@ class WooCommerceByConnectPOS
 
 	public function wcbcp_get_order_refund($order_id, $id, $fields = null, $filter = array())
 	{
-		if (class_exists('WC_API_Exception') && class_exists('WP_Error')) {
+		if (class_exists('Exception') && class_exists('WP_Error')) {
 			global $wpdb;
 			try {
 				// Validate order ID
@@ -374,14 +375,14 @@ class WooCommerceByConnectPOS
 				$id = absint($id);
 
 				if (empty($id)) {
-					throw new WC_API_Exception('woocommerce_api_invalid_order_refund_id', __('Invalid order refund ID.', 'woocommerce'), 400);
+					throw new Exception('woocommerce_api_invalid_order_refund_id', __('Invalid order refund ID.', 'woocommerce'), 400);
 				}
 
 				$order  = wc_get_order($order_id);
 				$refund = wc_get_order($id);
 
 				if (!$refund) {
-					throw new WC_API_Exception('woocommerce_api_invalid_order_refund_id', __('An order refund with the provided ID could not be found.', 'woocommerce'), 404);
+					throw new Exception('woocommerce_api_invalid_order_refund_id', __('An order refund with the provided ID could not be found.', 'woocommerce'), 404);
 				}
 
 				$line_items = array();
@@ -435,8 +436,8 @@ class WooCommerceByConnectPOS
 				);
 
 				return $order_refund;
-			} catch (WC_API_Exception $e) {
-				return new WP_Error($e->getErrorCode(), $e->getMessage(), array('status' => $e->getCode()));
+			} catch (Exception $e) {
+				return array();
 			}
 		}
 	}

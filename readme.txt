@@ -1,10 +1,10 @@
-=== WooCommerce POS Plugin | Point of Sale by ConnectPOS ===
+=== ConnectPOS Point of Sale | WooCommerce POS Plugin ===
 Contributors: nssoldier, connectretail
 Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce
 Requires at least: 5.4.0
 Tested up to: 5.8
 Requires PHP: 7.0
-Stable tag: 21.09.03
+Stable tag: 21.09.09
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,8 @@ We are always ready to support your performance 24/7. If you encounter any issue
 * Prepare locale for product API
 = 21.09.03 =
 * Save locale for order from API
+= 21.09.09 =
+* Rename plugin
 
 == Screenshots ==
 
