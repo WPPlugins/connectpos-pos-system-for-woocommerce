@@ -5,7 +5,7 @@
  * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.09.09
+ * version: 21.10.05
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -110,8 +110,17 @@ class WooCommerceByConnectPOS
 		add_action('woocommerce_order_status_changed', array($this, 'wcbcp_calculate_order_total'), 10, 1);
 		add_action('woocommerce_new_order', array($this, 'wcbcp_email_setup_locale'), 10, 1);
 		add_action('woocommerce_update_order', array($this, 'wcbcp_update_metadata_after_create_order'), 10, 1);
+		add_action('woocommerce_order_after_calculate_totals', array($this, 'wcbcp_handle_conflict_refund'), 9, 0);
+
 		add_filter('woocommerce_adjust_non_base_location_prices', '__return_false');
 		add_filter('woocommerce_order_hide_zero_taxes', '__return_false');
+	}
+
+	public function wcbcp_handle_conflict_refund()
+	{
+		if (class_exists('\ADP\BaseVersion\Includes\Context') && class_exists('\ADP\BaseVersion\Includes\External\WcCartStatsCollector')) {
+			remove_all_actions('woocommerce_order_after_calculate_totals', 10);
+		}
 	}
 
 	public function wcbcp_change_wc_rp($user_id)

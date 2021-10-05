@@ -4,7 +4,7 @@ Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichann
 Requires at least: 5.4.0
 Tested up to: 5.8
 Requires PHP: 7.0
-Stable tag: 21.09.09
+Stable tag: 21.10.05
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,8 @@ We are always ready to support your performance 24/7. If you encounter any issue
 * Save locale for order from API
 = 21.09.09 =
 * Rename plugin
+= 21.10.05 =
+* Hotfix: Handle conflict refund via rest API when using Advanced Dynamic Pricing for WooCommerce plugin
 
 == Screenshots ==
 
