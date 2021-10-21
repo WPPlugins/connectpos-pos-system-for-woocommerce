@@ -1,11 +1,10 @@
 <?php
-
 /**
  * Plugin Name: ConnectPOS Point of Sale | WooCommerce POS Plugin
  * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.10.05
+ * version: 21.10.21
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -23,9 +22,17 @@ use WP_REST_Server;
 
 defined('ABSPATH') || exit;
 
+/**
+ * Class WooCommerceByConnectPOS
+ * @package ConnectPOS
+ */
 class WooCommerceByConnectPOS
 {
 	public $locale = '';
+
+	/**
+	 * WooCommerceByConnectPOS constructor.
+	 */
 	public function __construct()
 	{
 		global $wpdb;
@@ -74,6 +81,7 @@ class WooCommerceByConnectPOS
 				);
 			}
 		});
+
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'gift-card', array(
 				'methods' => WP_REST_SERVER::READABLE, // array( 'GET', 'POST', 'PUT', )
@@ -81,6 +89,7 @@ class WooCommerceByConnectPOS
 			));
 			new WC_REST_Authentication();
 		});
+
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'reward-points-options', array(
 				'methods' => 'GET', // array( 'GET', 'POST', 'PUT', )
@@ -88,6 +97,7 @@ class WooCommerceByConnectPOS
 			));
 			new WC_REST_Authentication();
 		});
+
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'order-refunds', array(
 				'methods' => 'GET', // array( 'GET', 'POST', 'PUT', )
@@ -95,6 +105,7 @@ class WooCommerceByConnectPOS
 			));
 			new WC_REST_Authentication();
 		});
+
 		add_action('rest_api_init', function () {
 			register_rest_route('wc/v3', 'timezone', array(
 				'methods' => 'GET', // array( 'GET', 'POST', 'PUT', )
@@ -104,18 +115,31 @@ class WooCommerceByConnectPOS
 		});
 
 		add_action('user_register', array($this, 'wcbcp_change_wc_rp'), 10, 1);
+
 		add_action('wc_points_rewards_after_set_points_balance', array($this, 'wcbcp_change_wc_rp'), 10, 1);
+
 		add_action('wc_points_rewards_after_increase_points', array($this, 'wcbcp_change_wc_rp'), 10, 1);
+
 		add_action('wc_points_rewards_after_reduce_points', array($this, 'wcbcp_change_wc_rp'), 10, 1);
+
 		add_action('woocommerce_order_status_changed', array($this, 'wcbcp_calculate_order_total'), 10, 1);
+
 		add_action('woocommerce_new_order', array($this, 'wcbcp_email_setup_locale'), 10, 1);
+
 		add_action('woocommerce_update_order', array($this, 'wcbcp_update_metadata_after_create_order'), 10, 1);
+
 		add_action('woocommerce_order_after_calculate_totals', array($this, 'wcbcp_handle_conflict_refund'), 9, 0);
 
 		add_filter('woocommerce_adjust_non_base_location_prices', '__return_false');
+
 		add_filter('woocommerce_order_hide_zero_taxes', '__return_false');
+
+		add_filter('woocommerce_rest_product_object_query', array($this, 'wcbcp_handle_filter_products_by_gmt'), 10, 2);
 	}
 
+	/**
+	 * @return void
+	 */
 	public function wcbcp_handle_conflict_refund()
 	{
 		if (class_exists('\ADP\BaseVersion\Includes\Context') && class_exists('\ADP\BaseVersion\Includes\External\WcCartStatsCollector')) {
@@ -123,6 +147,12 @@ class WooCommerceByConnectPOS
 		}
 	}
 
+	/**
+	 * @param $user_id
+	 *
+	 * @return void
+	 * @throws Exception
+	 */
 	public function wcbcp_change_wc_rp($user_id)
 	{
 		if (class_exists('WC_Customer') && class_exists('WC_Points_Rewards_Manager')) {
@@ -158,6 +188,12 @@ class WooCommerceByConnectPOS
 		}
 	}
 
+	/**
+	 * @param $order_id
+	 *
+	 * @return void
+	 * @throws Exception
+	 */
 	public function wcbcp_update_metadata_after_create_order($order_id)
 	{
 		if (class_exists('WC_Customer')) {
@@ -218,11 +254,17 @@ class WooCommerceByConnectPOS
 		}
 	}
 
+	/**
+	 * @return string
+	 */
 	public function wcbcp_plugin_locale()
 	{
 		return $this->locale;
 	}
 
+	/**
+	 * @param $order_id
+	 */
 	public function wcbcp_email_setup_locale($order_id)
 	{
 		if (class_exists('Polylang_Woocommerce')) {
@@ -265,6 +307,10 @@ class WooCommerceByConnectPOS
 			}
 		}
 	}
+
+	/**
+	 * @param $order_id
+	 */
 	public function wcbcp_calculate_order_total($order_id)
 	{
 		if (class_exists('WC_Customer') && class_exists('WC_Points_Rewards_Manager')) {
@@ -371,6 +417,14 @@ class WooCommerceByConnectPOS
 		}
 	}
 
+	/**
+	 * @param $order_id
+	 * @param $id
+	 * @param null $fields
+	 * @param array $filter
+	 *
+	 * @return array
+	 */
 	public function wcbcp_get_order_refund($order_id, $id, $fields = null, $filter = array())
 	{
 		if (class_exists('Exception') && class_exists('WP_Error')) {
@@ -451,6 +505,11 @@ class WooCommerceByConnectPOS
 		}
 	}
 
+	/**
+	 * @param $data
+	 *
+	 * @return mixed
+	 */
 	public function wcbcp_get_refund_orders($data)
 	{
 		if ($data->get_param('order_ids') === null  || trim($data->get_param('order_ids')) === '') {
@@ -478,6 +537,9 @@ class WooCommerceByConnectPOS
 		return $orders;
 	}
 
+	/**
+	 * @return array
+	 */
 	public function wcbcp_get_current_timezone()
 	{
 		return array(
@@ -485,6 +547,9 @@ class WooCommerceByConnectPOS
 		);
 	}
 
+	/**
+	 * @return array|object|null
+	 */
 	public function wcbcp_get_reward_points_options()
 	{
 		global $wpdb;
@@ -495,6 +560,11 @@ class WooCommerceByConnectPOS
 		return $reward_points_options;
 	}
 
+	/**
+	 * @param $data
+	 *
+	 * @return array|mixed
+	 */
 	public function wcbcp_get_gift_card($data)
 	{
 		global $wpdb;
@@ -510,6 +580,11 @@ class WooCommerceByConnectPOS
 		return $code_detail[0];
 	}
 
+	/**
+	 * @param $object
+	 *
+	 * @return mixed
+	 */
 	function wcbcp_prepare_locale_for_product($object)
 	{
 		$url_permalink = parse_url($object['permalink']);
@@ -533,6 +608,23 @@ class WooCommerceByConnectPOS
 		);
 
 		return $meta;
+	}
+
+	function wcbcp_handle_filter_products_by_gmt(array $args, \WP_REST_Request $request) {
+		$modified_after = $request->get_param('modified_after_gmt');
+		$modified_before = $request->get_param('modified_before_gmt');
+
+		if ($modified_after) {
+			$args['date_query'][0]['column'] = 'post_modified_gmt';
+			$args['date_query'][0]['after'] = $modified_after;
+		}
+
+		if ($modified_before) {
+			$args['date_query'][0]['column'] = 'post_modified_gmt';
+			$args['date_query'][0]['before'] = $modified_before;
+		}
+
+		return $args;
 	}
 }
 

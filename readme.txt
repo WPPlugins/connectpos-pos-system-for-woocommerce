@@ -2,27 +2,27 @@
 Contributors: nssoldier, connectretail
 Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce
 Requires at least: 5.4.0
-Tested up to: 5.8
+Tested up to: 5.8.1
 Requires PHP: 7.0
-Stable tag: 21.10.05
+Stable tag: 21.10.21
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-ConnectPOS is a Point of Sale (POS) tailor-made for WooCommerce users. With the POS system, retailers can enjoy a seamless omnichannel experience with ConnectPOS. As the leading Point-of-Sale system for WooCommerce retailers, the ConnectPOS POS plugin for WooCommerce instantly updates products, orders, and inventory between online and offline platforms. 
+[ConnectPOS](https://www.connectpos.com/) is a Point of Sale (POS) tailor-made for WooCommerce users. With the POS system, retailers can enjoy a seamless omnichannel experience with ConnectPOS. As the leading Point-of-Sale system for WooCommerce retailers, the [ConnectPOS POS plugin for WooCommerce](https://www.connectpos.com/woocommerce-pos) instantly updates products, orders, and inventory between online and offline platforms. 
 
 ConnectPOS POS Plugin Features
 - ConnectPOS POS integration is compatible with both PC and mobile devices (PC POS, Android POS, and iOS POS)
 - ConnectPOS ensures 100% real-time synchronization between the POS system and WooCommerce. Synced data includes products, orders, customers, tax info, and other settings
-- The POS plugin accepts multiple payment methods: Cash, Credit cards, Gift cards, or Store Credit
+- The POS WooCommerce plugin accepts multiple payment methods: Cash, Credit cards, Gift cards, or Store Credit
 - ConnectPOS POS integration has limitless customization capabilities: Integrate with secured payment gateways, loyalty and engagement platform, ERP and inventory management system, etc.
 - ConnectPOS supports managing multiple locations right within the app
 - No additional transaction fee is required when using the ConnectPOS POS system
 
 How ConnectPOS' WooCommmerce point of sale system transforms your business
 
-A Point of Sale System with Fast & Convenient Selling
+A Point of Sale System for WooCommerce with Fast & Convenient Selling
 - Update data real-time cross-platform
 - Buy online, pick up in-store
 - Refund and Exchange within POS integration for WooCommerce
@@ -56,8 +56,8 @@ We are always ready to support your performance 24/7. If you encounter any issue
 ==More information==
 
 [ConnectPOS website](https://www.connectpos.com/)
-[ConnectPOS WooCommerce POS features](https://www.connectpos.com/features)
-[ConnectPOS WooCommerce POS pricing](https://www.connectpos.com/pricing/)
+[ConnectPOS WooCommerce POS features](https://www.connectpos.com/woocommerce-pos-features/)
+[ConnectPOS WooCommerce POS pricing](https://www.connectpos.com/woocommerce-pos-pricing/)
 
 == Changelog ==
 = 21.07.01 =
@@ -96,6 +96,8 @@ We are always ready to support your performance 24/7. If you encounter any issue
 * Rename plugin
 = 21.10.05 =
 * Hotfix: Handle conflict refund via rest API when using Advanced Dynamic Pricing for WooCommerce plugin
+= 21.10.05 =
+* Handle filter product list by gmt
 
 == Screenshots ==
 
