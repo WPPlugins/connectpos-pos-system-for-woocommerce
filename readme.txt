@@ -2,9 +2,9 @@
 Contributors: nssoldier, connectretail
 Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce
 Requires at least: 5.4.0
-Tested up to: 5.8.1
+Tested up to: 5.8.2
 Requires PHP: 7.0
-Stable tag: 21.11.16
+Stable tag: 21.12.15
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 

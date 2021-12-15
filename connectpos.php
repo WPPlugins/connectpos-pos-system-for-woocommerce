@@ -4,7 +4,7 @@
  * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.11.16
+ * version: 21.12.15
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -158,6 +158,7 @@ class WooCommerceByConnectPOS
 				$variations_res['sale_price'] = (float)$variation->get_sale_price();
 				$variations_res['sku'] = $variation->get_sku();
 				$variations_res['quantity'] = $variation->get_stock_quantity();
+				$variations_res['manage_stock'] = $variation->get_manage_stock();
 				if ($variations_res['quantity'] == null) {
 					$variations_res['quantity'] = '';
 				}
