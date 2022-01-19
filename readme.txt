@@ -2,9 +2,9 @@
 Contributors: nssoldier, connectretail
 Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce
 Requires at least: 5.4.0
-Tested up to: 5.8.2
+Tested up to: 5.8.3
 Requires PHP: 7.0
-Stable tag: 21.12.15.1
+Stable tag: 22.01.19
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,6 +98,8 @@ We are always ready to support your performance 24/7. If you encounter any issue
 * Hotfix: Handle conflict refund via rest API when using Advanced Dynamic Pricing for WooCommerce plugin
 = 21.10.21 =
 * Handle filter product list by gmt
+= 22.01.19 =
+* Update order timezone
 
 == Screenshots ==
 

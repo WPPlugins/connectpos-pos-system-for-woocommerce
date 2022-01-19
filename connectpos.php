@@ -4,7 +4,7 @@
  * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
  * Author URI: https://github.com/nssoldier
- * version: 21.12.15.1
+ * version: 22.01.19
  * Text Domain: https://connectpos.com
  *
  * @package POSRPGC
@@ -139,6 +139,10 @@ class WooCommerceByConnectPOS
 		add_filter('woocommerce_rest_prepare_product_object', array($this, 'wpbcp_add_variants_to_product_response'), 20, 3);
 
 		add_filter('woocommerce_rest_prepare_product_variation_object', array($this, 'wpbcp_add_variants_to_product_response'), 20, 3);
+
+		add_filter('woocommerce_rest_prepare_shop_order_object', array($this, 'wpbcp_add_variants_to_order_response'), 20, 3);
+
+		add_filter('woocommerce_rest_prepare_shop_order_refund_object', array($this, 'wpbcp_add_variants_to_order_response'), 20, 3);
 	}
 
 	/**
@@ -181,6 +185,31 @@ class WooCommerceByConnectPOS
 			}
 		}
 		$response->data['product_variations'] = $variations_array;
+
+		return $response;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	function wpbcp_add_variants_to_order_response($response, $object, $request) {
+		if ($response->data != null) {
+			if (!empty($response->data['date_modified_gmt'])) {
+				$response->data['date_modified'] = $response->data['date_modified_gmt'];
+			}
+
+			if (!empty($response->data['date_created_gmt'])) {
+				$response->data['date_created'] = $response->data['date_created_gmt'];
+			}
+
+			if (!empty($response->data['date_completed_gmt'])) {
+				$response->data['date_completed'] = $response->data['date_completed_gmt'];
+			}
+
+			if (!empty($response->data['date_paid_gmt'])) {
+				$response->data['date_paid'] = $response->data['date_paid_gmt'];
+			}
+		}
 
 		return $response;
 	}
