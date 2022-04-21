@@ -2,9 +2,9 @@
 Contributors: nssoldier, connectretail
 Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce
 Requires at least: 5.4.0
-Tested up to: 5.8.3
+Tested up to: 5.9.3
 Requires PHP: 7.0
-Stable tag: 22.01.19
+Stable tag: 22.04.20
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,46 +60,73 @@ We are always ready to support your performance 24/7. If you encounter any issue
 [ConnectPOS WooCommerce POS pricing](https://www.connectpos.com/woocommerce-pos-pricing/)
 
 == Changelog ==
-= 21.07.01 =
-* Compatible with PC and mobile devices
-* Guarantee 100% real-time synchronization between online store and POS for products, orders, customers, tax info, and other settings
-* Accept up to 20 payment methods: Cash, Credit cards, Gift cards, or third-party payment providers
-* Integrate with major secured payment gateways: Authorize.net, Paypal HERE, Payment Express, Zettle by PayPal, Cardknox
-* Buy online, pick up in-store
-* Refund and Exchange
-* Look up orders right within ConnectPOS
-* Allow custom sales - Create orders with products that are not available in your stores
-* Allow split payments and partial payments
-* Scan barcode to add products to the cart
-* Save Cart / Create Draft Orders
-* Select how to fulfil orders
-* Manage order history right within the app, which supports better order tracking
-* Second screen for customers
-* Customize your print receipts and Enable/Disable print receipts
-* Create and print product labels
-* Create unlimited users & control permissions
-* Provide 20 essential reports
-* Support reward points and gift cards
-* Ready to customize based on business needs
-* 24/7 free customer support
-= 21.08.05 =
-* Create API get timezone of WP
-= 21.08.17 =
-* Fix cannot active plugin if not exists any record related to reward points
-= 21.08.20 =
-* Fix remaining giftcard is rounded after redeeming
-= 21.08.31 =
-* Prepare locale for product API
-= 21.09.03 =
-* Save locale for order from API
-= 21.09.09 =
-* Rename plugin
-= 21.10.05 =
-* Hotfix: Handle conflict refund via rest API when using Advanced Dynamic Pricing for WooCommerce plugin
-= 21.10.21 =
-* Handle filter product list by gmt
+= 22.04.20 =
+* Fix custom tax rate logic and calculation.
+
+= 22.04.16 =
+* Handle order custom tax logic.
+* Recalculate order custom tax value and amount.
+* Save and sanitize custom tax data.
+
+= 22.04.01 =
+* Add total count API endpoint for WooCommerce customer, order and product.
+
+= 22.03.20 =
+* Refactor WooCommerce customer integration.
+
+= 22.03.15 =
+* Refactor WooCommerce gift card integration.
+
+= 22.03.02 =
+* Refactor WooCommerce order integration.
+
+= 22.02.28 =
+* Refactor Polylang localization integration.
+
+= 22.02.12 =
+* Refactor WooCommerce product and catalog integration.
+
+= 22.02.02 =
+* Refactor WooCommerce Points and Reward integration.
+
+= 22.01.25 =
+* Refactor WordPress integration.
+
 = 22.01.19 =
-* Update order timezone
+* Update order timezone.
+
+= 21.10.21 =
+* Handle filter product list by gmt.
+
+= 21.10.05 =
+* Hot fix: Handle conflict refund via rest API when using Advanced Dynamic Pricing for WooCommerce plugin.
+
+= 21.09.09 =
+* Rename plugin.
+
+= 21.09.03 =
+* Save locale for order from API.
+
+= 21.08.31 =
+* Prepare locale for product API.
+
+= 21.08.20 =
+* Fix remaining gift card rounded after redeeming.
+
+= 21.08.17 =
+* Fix cannot active plugin if not exists any record related to reward points.
+
+= 21.08.05 =
+* Expose API endpoint to get Wordpress timezone.
+
+= 21.07.01 =
+* Initialize ConnectPOS plugin and develop basic features.
+* Integrate with major secured payment gateways: Authorize.net, Paypal HERE, Payment Express, Zettle by PayPal, Cardknox.
+* Allow custom sales - Create orders with products that are not available in your stores.
+* Allow split payments and partial payments.
+* Customize your print receipts and Enable/Disable print receipts.
+* Create and print product labels.
+* Support reward points and gift cards.
 
 == Screenshots ==
 

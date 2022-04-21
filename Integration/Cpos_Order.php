@@ -1,0 +1,587 @@
+<?php
+/**
+ * Description: ConnectPOS Integration with WooCommerce Orders.
+ * Author: ConnectPOS
+ *
+ * @package ConnectPOS\Integration
+ */
+
+namespace ConnectPOS\Integration;
+
+use ConnectPOS\ConnectPOS;
+use ConnectPOS\Helper\Cpos_Database;
+use WP_REST_Response;
+use WP_REST_Request;
+use WP_REST_SERVER;
+use WC_REST_Authentication;
+use WP_HTTP_Response;
+use WP_Error;
+use WC_Order;
+
+/**
+ * Class Cpos_Order
+ * @package ConnectPOS\Integration
+ */
+class Cpos_Order {
+    const TAX_RATE_ID_STEP = 1000000;
+
+    /**
+     * @var CposDatabase
+     */
+    protected $db;
+
+    /**
+     * @var array
+     */
+    protected $custom_taxes = [];
+
+    /**
+     * @var string
+     */
+    protected $order_locale;
+
+    /**
+     * CposOrder constructor.
+     *
+     * @param Cpos_Database $db
+     *
+     * @return void
+     */
+    public function __construct( Cpos_Database $db ) {
+        $this->db = $db;
+
+        add_action( 'woocommerce_order_after_calculate_totals', [ $this, 'cpo_handle_conflict_refund' ], 9, 0 );
+
+        add_action( 'woocommerce_update_order', [ $this, 'cpo_update_meta_after_create_order' ], 10, 1 );
+
+        add_action( 'woocommerce_order_status_changed', [ $this, 'cpo_calculate_order_total' ], 10, 1 );
+
+        add_action( 'woocommerce_new_order', [ $this, 'cpo_order_email_locale' ], 10, 1 );
+
+        add_filter( 'rest_request_before_callbacks', [ $this, 'cpo_set_custom_tax' ], 20, 3 );
+
+        add_filter( 'woocommerce_find_rates', [ $this, 'cpo_replace_tax_rate' ], 20, 1 );
+
+        add_action( 'woocommerce_before_order_object_save', [ $this, 'cpo_update_custom_tax_data' ], 10, 1 );
+
+        add_action( 'rest_api_init', function () {
+            register_rest_route( 'wc/v3', 'order-refunds', [
+                'methods'             => WP_REST_SERVER::READABLE,
+                'callback'            => [ $this, 'cpo_get_order_refunds' ],
+                'permission_callback' => '__return_true',
+            ] );
+            new WC_REST_Authentication();
+        } );
+
+        add_action( 'rest_api_init', function () {
+            register_rest_route( 'wc/v3', 'orders-count', [
+                'methods'             => WP_REST_SERVER::READABLE,
+                'callback'            => [ $this, 'cpo_get_order_total_count' ],
+                'permission_callback' => '__return_true',
+            ] );
+            new WC_REST_Authentication();
+        } );
+    }
+
+
+    /**
+     * Save custom tax data temporarily into class property for later use.
+     * The data only exist during the runtime of the request.
+     *
+     * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send to the client.
+     *                                                                   Usually a WP_REST_Response or WP_Error.
+     * @param array $handler Route handler used for the request.
+     * @param WP_REST_Request $request Request used to generate the response.
+     *
+     * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed
+     */
+    public function cpo_set_custom_tax( $response, $handler, $request ) {
+        if ( $request->get_route() !== '/wc/v3/orders' ) {
+            return $response;
+        }
+
+        // allow only request from ConnectPOS origin
+        $created_via = $request->get_param( 'created_via' );
+        if ( $created_via !== ConnectPOS::PLUGIN_CODE ) {
+            return $response;
+        }
+
+        $tax_lines = $request->get_param( 'tax_lines' );
+        if ( ! is_array( $tax_lines ) || empty( $tax_lines ) ) {
+            return $response;
+        }
+
+        foreach ( $tax_lines as $idx => $tax_line ) {
+            // Increase the rate id by TAX_RATE_ID_STEP to avoid matching existing tax rate id by WooCommerce
+            $this->custom_taxes[ $idx + self::TAX_RATE_ID_STEP ] = $tax_line;
+        }
+
+        return $response;
+    }
+
+    /**
+     * Replace WooCommerce tax rate with custom tax rate data
+     *
+     * @param array $matched_tax_rates
+     *
+     * @return array
+     */
+    public function cpo_replace_tax_rate( $matched_tax_rates ) {
+        if ( empty( $this->custom_taxes ) ) {
+            return $matched_tax_rates;
+        }
+
+        $replaced_rate = [];
+        foreach ( $this->custom_taxes as $rate_id => $tax ) {
+            $data = [
+                'rate'     => isset( $tax['rate_percent'] ) ? (float) $tax['rate_percent'] : 0,
+                'label'    => isset( $tax['label'] ) ? $tax['label'] : 'Custom Tax',
+                'shipping' => 'no',
+                'compound' => 'no',
+            ];
+
+            if ( isset( $tax['compound'] ) && (bool) $tax['compound'] ) {
+                $data['compound'] = 'yes';
+            }
+
+            $replaced_rate[ $rate_id ] = $data;
+        }
+
+        return $replaced_rate;
+    }
+
+    /**
+     * Update and persist custom tax data into the database
+     *
+     * @param WC_Order $order
+     */
+    public function cpo_update_custom_tax_data( $order ) {
+        if ( empty( $this->custom_taxes ) || empty( $order->get_items( 'tax' ) ) ) {
+            return;
+        }
+
+        foreach ( $order->get_items( 'tax' ) as $tax ) {
+            $tax_data = $tax->get_data();
+
+            if ( ! isset( $tax_data['rate_id'], $this->custom_taxes[ (int) $tax_data['rate_id'] ] ) ) {
+                continue;
+            }
+
+            $custom_tax = $this->custom_taxes[ (int) $tax_data['rate_id'] ];
+            $tax->set_props( [
+                'label'        => $custom_tax['label'],
+                'rate_code'    => $custom_tax['rate_code'],
+                'rate_percent' => $custom_tax['rate_percent'],
+            ] );
+
+            $order->remove_item( $tax->get_id() );
+            $order->add_item( $tax );
+        }
+    }
+
+    /**
+     * @param WP_REST_Request $data
+     *
+     * @return mixed
+     */
+    public function cpo_get_order_total_count( WP_REST_Request $data ) {
+        $response = [ 'count' => 0 ];
+        $result   = $this->db->cpdb_clear()->cpdb_select( 'COUNT(ID) as `count`' )
+                             ->cpdb_table( $this->db->cpdb_get_db()->posts )
+                             ->cpdb_where( 'post_type = %s', 'shop_order' )
+                             ->cpdb_first();
+
+        if ( $result && (int) $result->count ) {
+            $response['count'] = (int) $result->count;
+        }
+
+        return $response;
+    }
+
+    /**
+     * @return void
+     */
+    public function cpo_handle_conflict_refund() {
+        if ( class_exists( '\ADP\BaseVersion\Includes\Context' ) && class_exists( '\ADP\BaseVersion\Includes\External\WcCartStatsCollector' ) ) {
+            remove_all_actions( 'woocommerce_order_after_calculate_totals', 10 );
+        }
+    }
+
+    /**
+     * @param $order_id
+     *
+     * @return void
+     */
+    public function cpo_update_meta_after_create_order( $order_id ) {
+        if ( ! class_exists( 'WC_Customer' ) || ! class_exists( 'WC_Points_Rewards_Manager' ) ) {
+            return;
+        }
+
+        remove_action( 'woocommerce_update_order', [ $this, 'cpo_update_meta_after_create_order' ], 10 );
+
+        $post_meta_table = $this->db->cpdb_get_db()->postmeta;
+        $gc_code         = $this->db->cpdb_clear()
+                                    ->cpdb_select()
+                                    ->cpdb_table( $post_meta_table )
+                                    ->cpdb_where( 'meta_key = %s', '_wc_gc_code' )
+                                    ->cpdb_where( 'post_id = %d', $order_id )
+                                    ->cpdb_first();
+
+        $gc_redeem = $this->db->cpdb_clear()
+                              ->cpdb_select()
+                              ->cpdb_table( $post_meta_table )
+                              ->cpdb_where( 'meta_key = %s', '_wc_gc_redeemed' )
+                              ->cpdb_where( 'post_id = %d', $order_id )
+                              ->cpdb_first();
+
+        $old_gc_code = $this->db->cpdb_clear()
+                                ->cpdb_select()
+                                ->cpdb_table( $post_meta_table )
+                                ->cpdb_where( 'meta_key = %s', '_old_gc_code' )
+                                ->cpdb_where( 'post_id = %d', $order_id )
+                                ->cpdb_first();
+
+        if ( $gc_code->meta_value === '' || $gc_redeem->meta_value === '' ) {
+            return;
+        }
+
+        $gc_detail = $this->db->cpdb_clear()
+                              ->cpdb_select()
+                              ->cpdb_table( 'woocommerce_gc_cards' )
+                              ->cpdb_where( 'code = %s', $gc_code->meta_value )
+                              ->cpdb_first();
+
+        $order         = wc_get_order( $order_id );
+        $customerID    = $order->get_customer_id();
+        $customerEmail = (string) $order->get_billing_email();
+
+        if ( ! $old_gc_code || ( $old_gc_code->meta_value !== $gc_code->meta_value ) ) {
+            $this->db->cpdb_clear()
+                     ->cpdb_table( 'wp_woocommerce_gc_activity' )
+                     ->cpdb_insert( [
+                         'user_id'    => $customerID,
+                         'user_email' => $customerEmail,
+                         'type'       => 'used',
+                         'object_id'  => $order_id,
+                         'gc_id'      => (float) $gc_detail->id,
+                         'gc_code'    => $gc_code->meta_value,
+                         'amount'     => (float) $gc_redeem->meta_value,
+                         'date'       => time(),
+                         'note'       => ''
+                     ] );
+
+            $this->db->cpdb_clear()
+                     ->cpdb_table( $post_meta_table )
+                     ->cpdb_insert( [
+                         'post_id'    => $order_id,
+                         'meta_key'   => '_old_gc_code',
+                         'meta_value' => $gc_code->meta_value
+                     ] );
+
+            $this->db->cpdb_clear()
+                     ->cpdb_table( 'woocommerce_gc_cards' )
+                     ->cpdb_update(
+                         [ 'remaining' => (float) $gc_detail->remaining - (float) $gc_redeem->meta_value ],
+                         [ 'code' => $gc_code->meta_value ],
+                         [ '%f' ],
+                         [ '%s' ]
+                     );
+        }
+    }
+
+    /**
+     * @param $order_id
+     */
+    public function cpo_order_email_locale( $order_id ) {
+        if ( ! class_exists( 'Polylang_Woocommerce' ) ) {
+            return;
+        }
+
+        $locale = $this->db->cpdb_clear()
+                           ->cpdb_select()
+                           ->cpdb_table( $this->db->cpdb_get_db()->postmeta )
+                           ->cpdb_where( 'meta_key = %s', 'locale' )
+                           ->cpdb_where( 'post_id = %d', $order_id )
+                           ->cpdb_first();
+
+        if ( ! $locale || empty( $locale ) ) {
+            return;
+        }
+
+        $locale_value      = $locale->meta_value;
+        $description_value = sprintf( '%%%s%%%s%%', 'locale', $locale_value );
+        $language_term     = $this->db->cpdb_clear()
+                                      ->cpdb_select()
+                                      ->cpdb_table( $this->db->cpdb_get_db()->term_taxonomy )
+                                      ->cpdb_where( 'taxonomy = %s', 'language' )
+                                      ->cpdb_where( 'description LIKE %s', $description_value )
+                                      ->cpdb_first();
+
+        if ( ! $language_term || empty( $language_term ) ) {
+            return;
+        }
+
+        $term_id           = $language_term->term_taxonomy_id;
+        $term_relationship = $this->db->cpdb_clear()
+                                      ->cpdb_select()
+                                      ->cpdb_table( $this->db->cpdb_get_db()->term_relationships )
+                                      ->cpdb_where( 'object_id = %s', $order_id )
+                                      ->cpdb_where( 'term_taxonomy_id = %d', $term_id )
+                                      ->cpdb_first();
+
+        if ( ! empty( $term_relationship ) ) {
+            return;
+        }
+
+        add_filter( 'woocommerce_email_setup_locale', '__return_true', 100 );
+        $list_locale = pll_languages_list( [ 'fields' => 'locale' ] );
+
+        foreach ( $list_locale as $iValue ) {
+            $elem        = $iValue;
+            $locale_lang = explode( '_', $elem )[0];
+
+            if ( $locale_lang === $locale_value ) {
+                $this->order_locale = $elem;
+                add_filter( 'plugin_locale', [ $this, 'cpo_plugin_locale' ], 100 );
+                add_filter( 'locale', [ $this, 'cpo_plugin_locale' ], 100 );
+            }
+        }
+        $this->db->cpdb_clear()
+                 ->cpdb_table( 'wp_term_relationships' )
+                 ->cpdb_insert( [
+                     'object_id'        => $order_id,
+                     'term_taxonomy_id' => $term_id,
+                     'term_order'       => 0
+                 ] );
+    }
+
+    /**
+     * @return string
+     */
+    public function cpo_plugin_locale() {
+        return $this->order_locale;
+    }
+
+    /**
+     * @param $order_id
+     */
+    public function cpo_calculate_order_total( $order_id ) {
+        if ( ! class_exists( 'WC_Customer' ) || ! class_exists( 'WC_Points_Rewards_Manager' ) ) {
+            return;
+        }
+
+        $order           = wc_get_order( $order_id );
+        $post_meta_table = $this->db->cpdb_get_db()->postmeta;
+
+        $rp_redeem = $this->db->cpdb_clear()
+                              ->cpdb_select()
+                              ->cpdb_table( $post_meta_table )
+                              ->cpdb_where( 'meta_key = %s', '_wc_points_redeemed' )
+                              ->cpdb_where( 'post_id = %d', $order_id )
+                              ->cpdb_first();
+
+        $rp_earned = $this->db->cpdb_clear()
+                              ->cpdb_select()
+                              ->cpdb_table( $post_meta_table )
+                              ->cpdb_where( 'meta_key = %s', '_wc_points_earned' )
+                              ->cpdb_where( 'post_id = %d', $order_id )
+                              ->cpdb_first();
+
+        $order_total = $this->db->cpdb_clear()
+                                ->cpdb_select()
+                                ->cpdb_table( $post_meta_table )
+                                ->cpdb_where( 'meta_key = %s', '_order_total' )
+                                ->cpdb_where( 'post_id = %d', $order_id )
+                                ->cpdb_first();
+
+        $cart_discount = $this->db->cpdb_clear()
+                                  ->cpdb_select()
+                                  ->cpdb_table( $post_meta_table )
+                                  ->cpdb_where( 'meta_key = %s', '_cart_discount' )
+                                  ->cpdb_where( 'post_id = %d', $order_id )
+                                  ->cpdb_first();
+
+        $redeem_value = (float) $rp_redeem->meta_value;
+        $earn_value   = (float) $rp_earned->meta_value;
+
+        if ( $redeem_value <= 0 ) {
+            return;
+        }
+
+        $point               = (float) WC_Points_Rewards_Manager::calculate_points_value( $redeem_value );
+        $point_earned_reduce = (float) WC_Points_Rewards_Manager::calculate_points_value( $point );
+        $rp_point            = (float) WC_Points_Rewards_Manager::get_users_points( $order->customer_id );
+
+        $point_earned = $earn_value - $point_earned_reduce;
+        $point_earned = $point_earned ?: 0;
+
+        $this->db->cpdb_clear()
+                 ->cpdb_table( $post_meta_table )
+                 ->cpdb_update(
+                     [ 'meta_value' => (string) ( $point + (float) $cart_discount->meta_value ) ],
+                     [ 'post_id' => $order_id, 'meta_key' => '_cart_discount' ],
+                     [ '%s' ],
+                     [ '%d', '%s' ]
+                 );
+
+        $this->db->cpdb_clear()
+                 ->cpdb_table( $post_meta_table )
+                 ->cpdb_update(
+                     [ 'meta_value' => $point_earned ],
+                     [ 'post_id' => $order_id, 'meta_key' => '_wc_points_earned' ],
+                     [ '%s' ],
+                     [ '%d', '%s' ]
+                 );
+
+        $this->db->cpdb_clear()
+                 ->cpdb_table( $post_meta_table )
+                 ->cpdb_update(
+                     [ 'meta_value' => $rp_point - $redeem_value, ],
+                     [ 'user_id' => $order->customer_id, 'meta_key' => 'wc_rp' ],
+                     [ '%d' ],
+                     [ '%d', '%s' ]
+                 );
+
+        $this->db->cpdb_clear()
+                 ->cpdb_table( 'wc_points_rewards_user_points_log' )
+                 ->cpdb_insert( [
+                     'user_id'  => $order->customer_id,
+                     'points'   => $redeem_value,
+                     'type'     => 'order-redeem',
+                     'order_id' => $order_id
+                 ] );
+
+        $this->db->cpdb_clear()
+                 ->cpdb_table( 'wc_points_rewards_user_points_log' )
+                 ->cpdb_update(
+                     [ 'points' => $point_earned ],
+                     [ 'type' => 'order-placed', 'order_id' => $order_id ],
+                     [ '%d' ],
+                     [ '%s', '%d' ]
+                 );
+
+        $this->db->cpdb_clear()
+                 ->cpdb_table( 'wc_points_rewards_user_points' )
+                 ->cpdb_insert( [
+                     'user_id'        => $order->customer_id,
+                     'points'         => $point_earned,
+                     'points_balance' => - $redeem_value,
+                     'order_id'       => $order_id
+                 ] );
+
+        if ( $order_total ) {
+            $this->db->cpdb_clear()
+                     ->cpdb_table( $post_meta_table )
+                     ->cpdb_update(
+                         [ 'meta_value' => (float) $order_total->meta_value - $point ],
+                         [ 'post_id' => $order_id, 'meta_key' => '_order_total' ],
+                         [ '%s' ],
+                         [ '%d', '%s' ]
+                     );
+        }
+
+    }
+
+    /**
+     * @param WP_REST_Request $data
+     *
+     * @return mixed
+     */
+    public function cpo_get_order_refunds( WP_REST_Request $data ) {
+        $order_ids = $data->get_param( 'order_ids' );
+
+        if ( ! $order_ids ) {
+            return json_decode( '{}' );
+        }
+
+        $response = [];
+        foreach ( explode( ',', $order_ids ) as $order_id ) {
+            $order_refunds = [];
+            $refund_ids    = wc_get_orders( [
+                'type'   => 'shop_order_refund',
+                'parent' => $order_id,
+                'limit'  => - 1,
+                'return' => 'ids'
+            ] );
+
+            foreach ( $refund_ids as $refund_id ) {
+                $order_refunds[] = $this->cpo_get_order_refund( $order_id, $refund_id );
+            }
+
+            $response[ (string) $order_id ] = $order_refunds;
+        }
+
+        return $response;
+    }
+
+    /**
+     * @param mixed $order_id
+     * @param mixed $id
+     *
+     * @return array
+     */
+    public function cpo_get_order_refund( $order_id, $id ) {
+        $order  = wc_get_order( $order_id );
+        $refund = wc_get_order( $id );
+        if ( ! $refund ) {
+            return [];
+        }
+
+        $line_items = [];
+
+        // Add line items
+        foreach ( $refund->get_items() as $item_id => $item ) {
+            $product = $item->get_product();
+
+            // line item meta data
+            $hide_prefix = ( isset( $filter['all_item_meta'] ) && $filter['all_item_meta'] === 'true' ) ? null : '_';
+            $item_meta   = $item->get_formatted_meta_data( $hide_prefix );
+            foreach ( $item_meta as $key => $values ) {
+                $item_meta[ $key ]->label = $values->display_key;
+                unset( $item_meta[ $key ]->display_key, $item_meta[ $key ]->display_value );
+            }
+
+            $refund_item_meta_data = $this->db->cpdb_clear()
+                                              ->cpdb_select()
+                                              ->cpdb_table( 'woocommerce_order_itemmeta' )
+                                              ->cpdb_where( 'meta_key = %s', '_refunded_item_id' )
+                                              ->cpdb_where( 'order_item_id = %d', $item_id )
+                                              ->cpdb_first();
+            $meta                  = [];
+            if ( $refund_item_meta_data ) {
+                $meta = [
+                    'id'            => (int) $refund_item_meta_data->meta_id,
+                    'key'           => $refund_item_meta_data->meta_key,
+                    'value'         => $refund_item_meta_data->meta_value,
+                    'display_key'   => $refund_item_meta_data->meta_key,
+                    'display_value' => $refund_item_meta_data->meta_value
+                ];
+            }
+
+            $line_items[] = [
+                'id'               => $item_id,
+                'subtotal'         => wc_format_decimal( $order->get_line_subtotal( $item ), 2 ),
+                'subtotal_tax'     => wc_format_decimal( $item->get_subtotal_tax(), 2 ),
+                'total'            => wc_format_decimal( $order->get_line_total( $item ), 2 ),
+                'total_tax'        => wc_format_decimal( $order->get_line_tax( $item ), 2 ),
+                'price'            => wc_format_decimal( $order->get_item_total( $item ), 2 ),
+                'quantity'         => $item->get_quantity(),
+                'tax_class'        => $item->get_tax_class(),
+                'name'             => $item->get_name(),
+                'product_id'       => $item->get_variation_id() ?: $item->get_product_id(),
+                'sku'              => is_object( $product ) ? $product->get_sku() : null,
+                'meta_data'        => [ $meta ],
+                'refunded_item_id' => (int) $item->get_meta( 'refunded_item_id' )
+            ];
+        }
+
+        return [
+            'id'         => $refund->get_id(),
+            'created_at' => $refund->get_date_created() ? $refund->get_date_created() . '' : 0,
+            'amount'     => wc_format_decimal( $refund->get_amount(), 2 ),
+            'reason'     => $refund->get_reason(),
+            'line_items' => $line_items
+        ];
+
+    }
+}
