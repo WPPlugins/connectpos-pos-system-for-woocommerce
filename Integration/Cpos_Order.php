@@ -10,6 +10,8 @@ namespace ConnectPOS\Integration;
 
 use ConnectPOS\ConnectPOS;
 use ConnectPOS\Helper\Cpos_Database;
+use WC_Meta_Data;
+use WC_Order_Item_Product;
 use WP_REST_Response;
 use WP_REST_Request;
 use WP_REST_SERVER;
@@ -23,6 +25,9 @@ use WC_Order;
  * @package ConnectPOS\Integration
  */
 class Cpos_Order {
+    const HIDDEN_META_KEY = '_cpos';
+    const VISIBLE_META_KEY = 'cpos';
+
     const TAX_RATE_ID_STEP = 1000000;
 
     /**
@@ -34,6 +39,11 @@ class Cpos_Order {
      * @var array
      */
     protected $custom_taxes = [];
+
+    /**
+     * @var array
+     */
+    protected $hidden_meta_keys = [];
 
     /**
      * @var string
@@ -50,20 +60,32 @@ class Cpos_Order {
     public function __construct( Cpos_Database $db ) {
         $this->db = $db;
 
+        // handle conflict when refund with WooCommerce Advanced Dynamic Pricing Plugin
         add_action( 'woocommerce_order_after_calculate_totals', [ $this, 'cpo_handle_conflict_refund' ], 9, 0 );
 
+        // update order gift card, reward point meta data
         add_action( 'woocommerce_update_order', [ $this, 'cpo_update_meta_after_create_order' ], 10, 1 );
 
+        // order email with custom locale
         add_action( 'woocommerce_order_status_changed', [ $this, 'cpo_calculate_order_total' ], 10, 1 );
 
         add_action( 'woocommerce_new_order', [ $this, 'cpo_order_email_locale' ], 10, 1 );
 
+        // order item cpos meta data
+        add_filter( 'woocommerce_hidden_order_itemmeta', [ $this, 'cpos_hide_hidden_cpos_meta_data' ], 20, 1 );
+
+        add_action( 'woocommerce_before_order_itemmeta', [ $this, 'cpo_get_hidden_cpos_meta_data' ], 10, 2 );
+
+        add_filter( 'woocommerce_order_item_display_meta_key', [ $this, 'cpo_display_cpos_meta_data' ], 20, 1 );
+
+        // Recalculate custom tax rate
         add_filter( 'rest_request_before_callbacks', [ $this, 'cpo_set_custom_tax' ], 20, 3 );
 
         add_filter( 'woocommerce_find_rates', [ $this, 'cpo_replace_tax_rate' ], 20, 1 );
 
         add_action( 'woocommerce_before_order_object_save', [ $this, 'cpo_update_custom_tax_data' ], 10, 1 );
 
+        // List order refunds endpoint
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'order-refunds', [
                 'methods'             => WP_REST_SERVER::READABLE,
@@ -73,6 +95,7 @@ class Cpos_Order {
             new WC_REST_Authentication();
         } );
 
+        // Count total orders endpoint
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'orders-count', [
                 'methods'             => WP_REST_SERVER::READABLE,
@@ -83,6 +106,56 @@ class Cpos_Order {
         } );
     }
 
+    /**
+     * @param string $display_key
+     *
+     * @return string
+     */
+    public function cpo_display_cpos_meta_data( $display_key ) {
+        if (strpos($display_key, self::VISIBLE_META_KEY) !== 0) {
+            return $display_key;
+        }
+
+        return ucwords(str_replace( [self::VISIBLE_META_KEY, '_', '-' ], ['', ' ', ' '], $display_key));
+    }
+
+    /**
+     * @param array $result
+     *
+     * @return array
+     */
+    public function cpos_hide_hidden_cpos_meta_data($result) {
+        if (empty($this->hidden_meta_keys)) {
+            return $result;
+        }
+
+        return array_merge($result, array_values($this->hidden_meta_keys));
+    }
+
+    /**
+     * @param int $item_id
+     * @param WC_Order_Item_Product $item
+     */
+    public function cpo_get_hidden_cpos_meta_data( $item_id, $item ) {
+        $meta_data = $item->get_meta_data();
+        if ( empty( $meta_data ) ) {
+            return;
+        }
+
+        /** @var WC_Meta_Data $meta */
+        foreach ( $meta_data as $meta ) {
+            $data = $meta->get_data();
+            if (empty($data) || !isset($data['key'])) {
+                continue;
+            }
+
+            if ( strpos($data['key'], self::HIDDEN_META_KEY) === false) {
+                continue;
+            }
+
+            $this->hidden_meta_keys[$data['key']] = $data['key'];
+        }
+    }
 
     /**
      * Save custom tax data temporarily into class property for later use.

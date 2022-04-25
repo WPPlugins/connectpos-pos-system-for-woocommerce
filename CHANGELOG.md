@@ -1,5 +1,8 @@
 # Changelog
 
+### 22.04.24
+* Handle sales order item meta field key.
+
 ### 22.04.20
 * Fix custom tax rate logic and calculation.
 
