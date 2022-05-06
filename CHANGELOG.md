@@ -1,5 +1,8 @@
 # Changelog
 
+### 22.05.05
+* Update Wordpress version.
+
 ### 22.04.24
 * Handle sales order item meta field key.
 

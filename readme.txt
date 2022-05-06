@@ -2,9 +2,9 @@
 Contributors: nssoldier, connectretail
 Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce
 Requires at least: 5.4.0
-Tested up to: 5.9.3
+Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 22.04.24
+Stable tag: 22.05.05
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,9 @@ We are always ready to support your performance 24/7. If you encounter any issue
 [ConnectPOS WooCommerce POS pricing](https://www.connectpos.com/woocommerce-pos-pricing/)
 
 == Changelog ==
+= 22.05.05 =
+* Update Wordpress version.
+
 = 22.04.24 =
 * Handle sales order item meta field key.
 
