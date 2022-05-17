@@ -74,3 +74,5 @@
 * Create and print product labels.
 * Support reward points and gift cards.
 
+### 22.05.17
+* Rename plugin.

@@ -1,34 +1,30 @@
-=== ConnectPOS Point of Sale | WooCommerce POS Plugin ===
+=== ConnectPOS for fashion stores | Point of Sale for WooCommerce ===
 Contributors: nssoldier, connectretail
-Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce
+Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce, fashion pos
 Requires at least: 5.4.0
 Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 22.05.05
+Stable tag: 22.05.17
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-[ConnectPOS](https://www.connectpos.com/) is a Point of Sale (POS) tailor-made for WooCommerce users. With the POS system, retailers can enjoy a seamless omnichannel experience with ConnectPOS. As the leading Point-of-Sale system for WooCommerce retailers, the [ConnectPOS POS plugin for WooCommerce](https://www.connectpos.com/woocommerce-pos) instantly updates products, orders, and inventory between online and offline platforms. 
+[ConnectPOS](https://www.connectpos.com/) is a Point of Sale (POS) tailor-made for WooCommerce users in Fashion industry. As the global-awarded Point-of-Sale, the [ConnectPOS POS plugin for WooCommerce](https://www.connectpos.com/woocommerce-pos) instantly updates products, orders, and inventory between online and offline platforms, from that creating a seamless fashion retail operation for businesses.
 
 ConnectPOS POS Plugin Features
-- ConnectPOS POS integration is compatible with both PC and mobile devices (PC POS, Android POS, and iOS POS)
-- ConnectPOS ensures 100% real-time synchronization between the POS system and WooCommerce. Synced data includes products, orders, customers, tax info, and other settings
-- The POS WooCommerce plugin accepts multiple payment methods: Cash, Credit cards, Gift cards, or Store Credit
-- ConnectPOS POS integration has limitless customization capabilities: Integrate with secured payment gateways, loyalty and engagement platform, ERP and inventory management system, etc.
+- POS system is compatible with both PC and mobile devices (PC POS, Android POS, and iOS POS)
+- ConnectPOS ensures 100% real-time synchronization between POS system and WooCommerce. Synced data includes products, orders, customers, tax info, and other settings
+- The POS WooCommerce plugin helps boutiques accept multiple payment methods: Cash, Credit cards, Gift cards, or Store Credit
+- POS plugin personalizes based on each fashion house's needs: Integrate with secured payment gateways, loyalty and engagement platform, ERP and inventory management system, etc.
 - ConnectPOS supports managing multiple locations right within the app
-- No additional transaction fee is required when using the ConnectPOS POS system
 
-How ConnectPOS' WooCommmerce point of sale system transforms your business
-
-A Point of Sale System for WooCommerce with Fast & Convenient Selling
+A Fast & Convenient Point of Sale System for WooCommerce Fashion stores
 - Update data real-time cross-platform
-- Buy online, pick up in-store
-- Refund and Exchange within POS integration for WooCommerce
+- Buy online, pick up in-store: Customers can buy clothes from online store, then select how the orders will be delivered: Self-pickup or delivery
+- Refund and Exchange for better customer experience
 - Advanced orders: Draft orders, out-of-stock orders, custom sales, etc.
 - Scan barcode to add products to the cart
-- Save Cart / Create Draft Orders
 - Select how to fulfil orders
 
 A Point of Sale Integration Supporting Seamless Checkout Process
@@ -37,12 +33,13 @@ A Point of Sale Integration Supporting Seamless Checkout Process
 - Support offline mode: Use POS app even when there's no Internet
 - Allow transactions with gift cards and reward points
 - Support multiple promotion rules
-- Integrate with Loyalty programs and Gift card 
 
-An Omnichannel Point of Sale system
-- Manage multiple locations
-- Adjust inventory and stock-taking
+An Omnichannel Fashion Point of Sale system
+- Manage multiple apparel locations
+- Adjust inventory and stock-taking with Multi Source Inventory
 - Support the second screen for customers
+
+ConnectPOS is also available as mobile app. [Contact us](https://www.connectpos.com/contact-us/) for more information.
 
 ==Demo and Guidance==
 
@@ -58,6 +55,7 @@ We are always ready to support your performance 24/7. If you encounter any issue
 [ConnectPOS website](https://www.connectpos.com/)
 [ConnectPOS WooCommerce POS features](https://www.connectpos.com/woocommerce-pos-features/)
 [ConnectPOS WooCommerce POS pricing](https://www.connectpos.com/woocommerce-pos-pricing/)
+[ConnectPOS for Fashion Industry](https://www.connectpos.com/fashion-accessories/)
 
 == Changelog ==
 = 22.05.05 =
@@ -133,6 +131,9 @@ We are always ready to support your performance 24/7. If you encounter any issue
 * Customize your print receipts and Enable/Disable print receipts.
 * Create and print product labels.
 * Support reward points and gift cards.
+
+= 22.05.17 =
+* Rename plugin.
 
 == Screenshots ==
 
