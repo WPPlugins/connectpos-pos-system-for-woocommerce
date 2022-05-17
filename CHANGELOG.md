@@ -1,0 +1,78 @@
+# Changelog
+
+### 22.05.05
+* Update Wordpress version.
+
+### 22.04.24
+* Handle sales order item meta field key.
+
+### 22.04.20
+* Fix custom tax rate logic and calculation.
+
+### 22.04.16
+* Handle order custom tax logic.
+* Recalculate order custom tax value and amount.
+* Save and sanitize custom tax data.
+
+### 22.04.01
+* Add total count API endpoint for WooCommerce customer, order and product.
+
+### 22.03.20
+* Refactor WooCommerce customer integration.
+
+### 22.03.15
+* Refactor WooCommerce gift card integration.
+
+### 22.03.02
+* Refactor WooCommerce order integration.
+
+### 22.02.28
+* Refactor Polylang localization integration.
+
+### 22.02.12
+* Refactor WooCommerce product and catalog integration.
+
+### 22.02.02
+* Refactor WooCommerce Points and Reward integration.
+
+### 22.01.25
+* Refactor WordPress integration.
+
+### 22.01.19
+* Update order timezone.
+
+### 21.10.21
+* Handle filter product list by gmt.
+
+### 21.10.05
+* Hot fix: Handle conflict refund via rest API when using Advanced Dynamic Pricing for WooCommerce plugin.
+
+### 21.09.09
+* Rename plugin.
+
+### 21.09.03
+* Save locale for order from API.
+
+### 21.08.31
+* Prepare locale for product API.
+
+### 21.08.20
+* Fix remaining gift card rounded after redeeming.
+
+### 21.08.17
+* Fix cannot active plugin if not exists any record related to reward points.
+
+### 21.08.05
+* Expose API endpoint to get Wordpress timezone.
+
+### 21.07.01
+* Initialize ConnectPOS plugin and develop basic features.
+* Integrate with major secured payment gateways: Authorize.net, Paypal HERE, Payment Express, Zettle by PayPal, Cardknox.
+* Allow custom sales - Create orders with products that are not available in your stores.
+* Allow split payments and partial payments.
+* Customize your print receipts and Enable/Disable print receipts.
+* Create and print product labels.
+* Support reward points and gift cards.
+
+### 22.05.17
+* Rename plugin.

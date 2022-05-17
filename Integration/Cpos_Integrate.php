@@ -32,10 +32,8 @@ class Cpos_Integrate {
      */
     protected function cpi_include() {
         include __DIR__ . '/Cpos_Customer.php';
-        include __DIR__ . '/Cpos_Order_CustomAttribute.php';
         include __DIR__ . '/Cpos_GiftCard.php';
         include __DIR__ . '/Cpos_Order.php';
-        include __DIR__ . '/Cpos_OrderStatus.php';
         include __DIR__ . '/Cpos_Polylang.php';
         include __DIR__ . '/Cpos_Product.php';
         include __DIR__ . '/Cpos_RewardPoint.php';
@@ -50,13 +48,11 @@ class Cpos_Integrate {
     public function cpi_init() {
         $databaseHelper = new Cpos_Database();
 
-        new Cpos_Customer();
-        new Cpos_Order_CustomAttribute();
+        new Cpos_Customer( );
         new Cpos_GiftCard( $databaseHelper );
-        new Cpos_Order( $databaseHelper );
-        new Cpos_OrderStatus( $databaseHelper );
-        new Cpos_Polylang( $databaseHelper );
-        new Cpos_Product( $databaseHelper );
+        new Cpos_Order($databaseHelper);
+        new Cpos_Polylang();
+        new Cpos_Product($databaseHelper);
         new Cpos_RewardPoint( $databaseHelper );
         new Cpos_WordPress();
     }

@@ -1,51 +1,54 @@
-=== ConnectPOS | Point of Sale for WooCommerce ===
+=== ConnectPOS for fashion stores | Point of Sale for WooCommerce ===
 Contributors: nssoldier, connectretail
-Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, fashion pos
+Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichannel, pos plugins, pos system, pos integration, ecommerce, fashion pos
 Requires at least: 5.4.0
-Tested up to: 6.7.2
+Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 26.11.26
+Stable tag: 22.05.17
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-[ConnectPOS](https://www.connectpos.com/) is a global-awarded Point of Sale (POS) tailor-made for WooCommerce users in Fashion industry. We are the Bronze winner of 2021 Stevie Awards in Product Innovation and the Gold Globee winner for 2022 IT Products & Services for Retail. [ConnectPOS POS plugin for WooCommerce](https://www.connectpos.com/woocommerce-pos) instantly updates products, orders, and inventory between online and offline platforms, creating a seamless fashion retail operation for businesses.
+[ConnectPOS](https://www.connectpos.com/) is a Point of Sale (POS) tailor-made for WooCommerce users in Fashion industry. As the global-awarded Point-of-Sale, the [ConnectPOS POS plugin for WooCommerce](https://www.connectpos.com/woocommerce-pos) instantly updates products, orders, and inventory between online and offline platforms, from that creating a seamless fashion retail operation for businesses.
 
-Some of the most worth-mentioning features of ConnectPOS:
-- Compatible with both PCs and mobile devices (PC POS, Android POS, and iOS POS)
-- Real-time data synchronization between POS system and WooCommerce. Synced data includes products, orders, customers, tax information, and other settings
-- Build a customizable and tailor-made POS system for your boutique
-- In-app payment and loyalty program settings
-- Generate 20+ reports on sales, staff and product performance
-- Support offline mode: Use ConnectPOS app even when there's no Internet
-- Support PWA Customer App and second screen for customers
-- 24/7 customer support to assist every query from your business
-- Adjust inventory and stock-taking from multiple apparel locations with [Multi Source Inventory](https://www.connectpos.com/multi-source-inventory-management-system/)
+ConnectPOS POS Plugin Features
+- POS system is compatible with both PC and mobile devices (PC POS, Android POS, and iOS POS)
+- ConnectPOS ensures 100% real-time synchronization between POS system and WooCommerce. Synced data includes products, orders, customers, tax info, and other settings
+- The POS WooCommerce plugin helps boutiques accept multiple payment methods: Cash, Credit cards, Gift cards, or Store Credit
+- POS plugin personalizes based on each fashion house's needs: Integrate with secured payment gateways, loyalty and engagement platform, ERP and inventory management system, etc.
+- ConnectPOS supports managing multiple locations right within the app
 
-ConnectPOS is now available for download on all operating systems. [Contact us](https://www.connectpos.com/contact-us/) for more information.
+A Fast & Convenient Point of Sale System for WooCommerce Fashion stores
+- Update data real-time cross-platform
+- Buy online, pick up in-store: Customers can buy clothes from online store, then select how the orders will be delivered: Self-pickup or delivery
+- Refund and Exchange for better customer experience
+- Advanced orders: Draft orders, out-of-stock orders, custom sales, etc.
+- Scan barcode to add products to the cart
+- Select how to fulfil orders
+
+A Point of Sale Integration Supporting Seamless Checkout Process
+- Allow split payments and partial payments
+- Integrate with 20+ payment gateways, such as PayPal, IZettle, Authorize.net
+- Support offline mode: Use POS app even when there's no Internet
+- Allow transactions with gift cards and reward points
+- Support multiple promotion rules
+
+An Omnichannel Fashion Point of Sale system
+- Manage multiple apparel locations
+- Adjust inventory and stock-taking with Multi Source Inventory
+- Support the second screen for customers
+
+ConnectPOS is also available as mobile app. [Contact us](https://www.connectpos.com/contact-us/) for more information.
 
 ==Demo and Guidance==
 
 Read our [guidance on how to set up](https://www.connectpos.com/knowledgebase/integrate-connectpos-with-woocommerce-plugin/) ConnectPOS' WooCommerce POS integration. 
-View our [demo store](https://retail.connectpos.com/?_bt=eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaEpJaHB5WlhSaGFXd3VZMjl1Ym1WamRIQnZjeTVqYjIwR09nWkZWQT09IiwiZXhwIjoiMjAyMS0wNi0yOFQxNToyODoyNC43MzVaIiwicHVyIjoicGVybWFuZW50X3Bhc3N3b3JkX2J5cGFzcyJ9fQ%3D%3D--3513e750d6314628d794189c61ba2adcaf668bc1#/login-token/3G-UzwnQMDO8p_EwCD3HX54) for more information. To understand how to set up our WooCommerce POS plugin, visit our [knowledge base](https://www.connectpos.com/knowledgebase/). 
+[View our demo store](https://retail.connectpos.com/?_bt=eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaEpJaHB5WlhSaGFXd3VZMjl1Ym1WamRIQnZjeTVqYjIwR09nWkZWQT09IiwiZXhwIjoiMjAyMS0wNi0yOFQxNToyODoyNC43MzVaIiwicHVyIjoicGVybWFuZW50X3Bhc3N3b3JkX2J5cGFzcyJ9fQ%3D%3D--3513e750d6314628d794189c61ba2adcaf668bc1#/login-token/3G-UzwnQMDO8p_EwCD3HX54) for more information. To understand how to set up our WooCommerce POS plugin, [visit our knowledge base](https://www.connectpos.com/knowledgebase/). 
 
 ==Feedback and Support==
 
 We are always ready to support your performance 24/7. If you encounter any issues with the POS system for WooCommerce, feel free to [chat with our live support team](https://go.crisp.chat/chat/embed/?website_id=f8efe293-efd5-4c90-a117-66807459bb38) here. 
-
-== FAQ ==
-
-= Does ConnectPOS sell hardware? =
-At the moment, we do not sell hardware. Yet, we can help you find suitable providers for your needs. You can see a list of our compatible hardware [here](https://www.connectpos.com/hardware/).
-= Does ConnectPOS help integrating retail stores with other systems such as ERP, CRM or accounting system? =
-ConnectPOS can customize its solution to fit with businesses’ current system. However, we do not help directly implementing other systems such as ERP, CRM or accounting system to your business without the use of our solution.
-= How does ConnectPOS support our customers? =
-We support 24/7 for required situations. You can contact us through email, chat desk and phone. 
-= Is ConnectPOS a subscription or one-time payment solution? =
-We are a subscription-based model. For more information about pricing, please contact our sales reps.
-= What systems does ConnectPOS support? =
-We support 50+ integrations, covering a wide range of systems such as payment gateways, gift card and loyalty programs. You can take a closer look [here](https://www.connectpos.com/integration).
 
 ==More information==
 
@@ -54,176 +57,7 @@ We support 50+ integrations, covering a wide range of systems such as payment ga
 [ConnectPOS WooCommerce POS pricing](https://www.connectpos.com/woocommerce-pos-pricing/)
 [ConnectPOS for Fashion Industry](https://www.connectpos.com/fashion-accessories/)
 
-== Screenshots ==
-
-1. General sell screen for WooCommerce ConnectPOS POS system
-2. Product details in WooCommerce ConnectPOS integration
-3. Choose payment methods when completing the transaction in the POS plugin
-4. View order history within ConnectPOS app
-5. Create customized receipt within ConnectPOS app.
-6. Multiple integrated payment methods for retailers when using ConnectPOS POS integration
-
 == Changelog ==
-
-= 26.11.20 =
-* Fix POS low stock alerts for variable products. The product list response now returns each variation's low stock threshold (low_stock_amount, null when no threshold is set).
-
-= 26.11.11.1 =
-* Fix ConnectPOS failing to apply some WooCommerce coupons. When a coupon list (used by, email restrictions, product or category restrictions) held an empty or duplicate entry, WooCommerce returned it as a JSON object instead of an array; the plugin now always returns these coupon lists as arrays.
-
-= 26.11.11 =
-* Reduce PHP memory and run time when WooCommerce starts or ends scheduled sales. The plugin no longer re-saves every product in the sale after WooCommerce has updated it; WooCommerce already records the change, so ConnectPOS still picks up the new prices.
-
-= 26.11.10 =
-* Fix PHP warning "Attempt to read property 'meta_value' on null" in `Cpos_Order.php` logged every time an order without a gift card is saved. The gift card check now stops early when the order has no gift card data, or when its gift card code no longer exists.
-
-= 26.11.03 =
-* Security: the REST routes added by the plugin (roles, timezone, order refunds, gift card, reward points, order statuses and MyParcel export) now require an authenticated WooCommerce REST API user with the matching WooCommerce permission. Requests without valid credentials are rejected with 401.
-* Security: guest access to packing slips (PDF Invoices & Packing Slips) now requires the access key stored in the `cpos_wcpdf_access_key` option. Without the option, guest access stays disabled.
-* Fix product sync for stores with many product variations failing with a PHP out-of-memory error. When ConnectPOS requests the product list, the plugin now frees cached product variation data after each product.
-
-= 26.10.09 =
-* Allow ConnectPOS to request only the product variation meta data it uses (barcodes and show/hide flag) in the product list response, reducing the response size for products with many variations. Other requests still receive the full meta data.
-
-= 26.07.31 =
-* Show the Advanced Custom Fields dropdowns attached to the order screen on the ConnectPOS checkout screen, so the cashier can record customer information such as nationality or purchase reason on the order.
-
-= 26.07.28 =
-* Fix incorrect tax on storefront orders shipped outside the store base location. WooCommerce location-based price and tax handling is no longer disabled for the whole site, only for WooCommerce REST API requests.
-* Fix custom tax rates sent by ConnectPOS being ignored when creating or updating an order, causing WooCommerce to recalculate tax with its own rates.
-
-= 26.07.11 =
-* Optimize Cost of Goods Sold (COGS) queries for product variations to reduce database load and improve performance.
-
-= 26.04.23 =
-* Allow creating order items with a tax-exempt flag.
-
-= 26.04.07 =
-* Allow creating order items with decimal quantities.
-* Add COGS support to product variations API response.
-
-= 25.02.28 =
-* Fix bug tax rate when update order.
-
-= 25.02.21 =
-* Fix bug tax rate.
-
-= 24.04.04 =
-* Fix bug PHP Notice: Undefined index: meta_data.
-
-= 24.04.04 =
-* Add API get giftcard by id.
-
-= 24.02.24 =
-* Fix bug filter customer by datetime.
-
-= 24.02.07 =
-* Fix warning errors.
-
-= 24.02.05 =
-* Fix warning errors.
-
-= 24.01.30 =
-* Fix bug cannot checkout online order.
-
-= 24.01.26 =
-* Implement update customer note.
-
-= 24.01.12 =
-* Add restock_quantity field to refund object.
-
-= 23.11.29.1 =
-* Create API edit reward points.
-
-= 23.11.29 =
-* Create API edit reward points.
-
-= 23.11.23 =
-* Update require plugins condition.
-
-= 23.10.12 =
-* Update filter customer via API.
-
-= 23.10.11 =
-* Update filter customer via API.
-
-= 23.06.28 =
-* Create API get user roles.
-
-= 23.06.21 =
-* Export MyParcel from MSI.
-
-= 23.06.16 =
-* Fix bug crash gc.
-
-= 23.06.15 =
-* Packing slip and export MyParcel.
-
-= 23.06.11 =
-* Fix bug crash app.
-
-= 23.06.09 =
-* Integration with WooCommerce Attribute Swatches by Iconic.
-
-= 23.05.19 =
-* Use WC_Points_Rewards_Manager namespace.
-
-= 23.05.12 =
-* Handle case create more than 1 suborder when add payments.
-
-= 23.03.24 =
-* Fix bug crash app.
-
-= 23.03.14 =
-* Fix bug cannot integrate with woocommerce gift card.
-
-= 23.02.09 =
-* Show total paid and remain in order detail.
-
-= 23.01.19 =
-* Update key columns in order list.
-
-= 23.01.18 =
-* Add 'paid amount' column in order list screen.
-
-= 23.01.03 =
-* Add 'order from' and 'payment status' columns in order list screen.
-
-= 22.12.21 =
-* Update php syntax.
-
-= 22.12.14 =
-* Update variations image url.
-
-= 22.11.08 =
-* Update variations response data.
-
-= 22.10.18 =
-* Add settings screen.
-
-= 22.10.16 =
-* Add settings screen.
-
-= 22.08.08 =
-* Update Product List With Meta Data Response.
-
-= 22.07.03 =
-* Finalize WooCommerce Order Status Manager integration.
-
-= 22.07.01 =
-* Update description content.
-
-= 22.06.29 =
-* Update FAQ and Description.
-* Integrate WooCommerce Order Status Manager.
-
-= 22.06.20 =
-* Update Polylang integration.
-* Init session if plugin 'WooCommerce PayPal Payments' was installed.
-
-= 22.05.17 =
-* Rename plugin.
-
 = 22.05.05 =
 * Update Wordpress version.
 
@@ -297,3 +131,15 @@ We support 50+ integrations, covering a wide range of systems such as payment ga
 * Customize your print receipts and Enable/Disable print receipts.
 * Create and print product labels.
 * Support reward points and gift cards.
+
+= 22.05.17 =
+* Rename plugin.
+
+== Screenshots ==
+
+1. General sell screen for WooCommerce ConnectPOS POS system.
+2. Product details in WooCommerce ConnectPOS POS integration.
+3. Choose payment methods when completing the transaction in the POS plugin.
+4. View order history within ConnectPOS POS app.
+5. Create customized receipt within ConnectPOS POS app.
+6. Multiple integrated payment methods for retailers when using ConnectPOS POS integration.

@@ -8,8 +8,6 @@
 
 namespace ConnectPOS\Integration;
 
-use ConnectPOS\Helper\Cpos_Database;
-
 /**
  * Class Cpos_Polylang
  * @package ConnectPOS\Integration
@@ -19,25 +17,21 @@ class Cpos_Polylang {
     const LOCALE_META_KEY = 'locale';
 
     /**
-     * @var CposDatabase
-     */
-    protected $db;
-
-    /**
      * Polylang constructor.
-     *
-     * @param Cpos_Database $db
-     *
      * @return void
      */
-    public function __construct( Cpos_Database $db ) {
-        $this->db = $db;
+    public function __construct() {
+        if ( ! class_exists( 'Polylang_Woocommerce' ) ) {
+            return;
+        }
+
         add_action( 'rest_api_init', function () {
             register_rest_field(
                 'product',
                 'meta_data',
                 [
-                    'get_callback'    => array( $this, 'cppl_get_product_locale' ),
+                    'get_callback'    => [ $this, 'cppl_get_product_locale' ],
+                    'update_callback' => [ $this, 'update_locale_for_product' ],
                     'schema'          => [ 'type' => 'array' ]
                 ]
             );
@@ -50,18 +44,15 @@ class Cpos_Polylang {
      * @return mixed
      */
     public function cppl_get_product_locale( $object ) {
-        if ( ! class_exists( 'Polylang_Woocommerce' ) ) {
-            return isset($object['meta_data']) ? $object['meta_data'] : array();
-        }
-
+        $url_permalink = parse_url( $object['permalink'] );
+        $url_path      = $url_permalink['path'];
+        $url_path_arr  = explode( '/', trim( $url_path ) );
         $locale        = pll_default_language();
-        if (is_array($object)) {
-            $languageTerms =  wp_get_object_terms($object['id'], 'language');
-        
-            if (is_array($languageTerms) && count($languageTerms) > 0) {
-                if (is_object( $languageTerms[0])) {
-                    $locale =  $languageTerms[0]->slug;
-                }
+
+        foreach ( $url_path_arr as $index => $element ) {
+            $prev_element = $url_path_arr[ $index - 1 ];
+            if ( $element === 'product' && strlen( $prev_element ) === 2 ) {
+                $locale = $prev_element;
             }
         }
 
