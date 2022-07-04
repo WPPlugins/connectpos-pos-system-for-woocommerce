@@ -32,6 +32,29 @@ class Cpos_Customer {
             ] );
             new WC_REST_Authentication();
         } );
+        add_action( 'user_register', [ $this, 'cpc_init_session' ], 10);
+        add_action( 'woocommerce_new_customer', [ $this, 'cpc_close_session' ], 10);
+    }
+
+    /**
+     * @param int $customer_id
+     *
+     * @return void
+     */
+    public function cpc_init_session(int $customer_id) {
+        WC()->initialize_session();
+    }
+
+    /**
+     * @param int $customer_id
+     *
+     * @return void
+     */
+    public function cpc_close_session(int $customer_id) {
+        if ( is_null(WC()->session) ) {
+            return;
+        }
+        WC()->session = null;
     }
 
     /**
