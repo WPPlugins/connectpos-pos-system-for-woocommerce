@@ -4,7 +4,7 @@ Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, omnichann
 Requires at least: 5.4.0
 Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 22.05.17
+Stable tag: 22.06.20
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,10 +57,16 @@ We are always ready to support your performance 24/7. If you encounter any issue
 [ConnectPOS WooCommerce POS pricing](https://www.connectpos.com/woocommerce-pos-pricing/)
 [ConnectPOS for Fashion Industry](https://www.connectpos.com/fashion-accessories/)
 
-== Changelog ==
-= 22.05.05 =
-* Update Wordpress version.
+== Screenshots ==
 
+1. General sell screen for WooCommerce ConnectPOS POS system.
+2. Product details in WooCommerce ConnectPOS POS integration.
+3. Choose payment methods when completing the transaction in the POS plugin.
+4. View order history within ConnectPOS POS app.
+5. Create customized receipt within ConnectPOS POS app.
+6. Multiple integrated payment methods for retailers when using ConnectPOS POS integration.
+
+== Changelog ==
 = 22.04.24 =
 * Handle sales order item meta field key.
 
@@ -132,14 +138,12 @@ We are always ready to support your performance 24/7. If you encounter any issue
 * Create and print product labels.
 * Support reward points and gift cards.
 
+= 22.05.05 =
+* Update Wordpress version.
+
 = 22.05.17 =
 * Rename plugin.
 
-== Screenshots ==
-
-1. General sell screen for WooCommerce ConnectPOS POS system.
-2. Product details in WooCommerce ConnectPOS POS integration.
-3. Choose payment methods when completing the transaction in the POS plugin.
-4. View order history within ConnectPOS POS app.
-5. Create customized receipt within ConnectPOS POS app.
-6. Multiple integrated payment methods for retailers when using ConnectPOS POS integration.
+= 22.06.20 =
+* Update Polylang integration.
+* Init session if plugin 'WooCommerce PayPal Payments' was installed. 

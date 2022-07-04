@@ -1,5 +1,12 @@
 # Changelog
 
+### 22.06.20
+* Update Polylang integration.
+* Init session if plugin 'WooCommerce PayPal Payments' was installed.
+
+### 22.05.17
+* Rename Plugin
+
 ### 22.05.05
 * Update Wordpress version.
 

@@ -3,8 +3,8 @@
  * Plugin Name: ConnectPOS for fashion stores | Point of Sale for WooCommerce
  * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
- * Author URI: https://github.com/nssoldier
- * version: 22.05.17
+ * Author URI: https://github.com/devconnectpos
+ * version: 22.06.20
  * Text Domain: https://connectpos.com
  *
  * @package ConnectPOS

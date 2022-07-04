@@ -51,7 +51,7 @@ class Cpos_Integrate {
         new Cpos_Customer( );
         new Cpos_GiftCard( $databaseHelper );
         new Cpos_Order($databaseHelper);
-        new Cpos_Polylang();
+        new Cpos_Polylang($databaseHelper);
         new Cpos_Product($databaseHelper);
         new Cpos_RewardPoint( $databaseHelper );
         new Cpos_WordPress();
