@@ -1,5 +1,9 @@
 # Changelog
 
+### 22.06.29
+* Update FAQ and Description
+* Integrate WooCommerce Order Status Manager
+
 ### 22.06.20
 * Update Polylang integration.
 * Init session if plugin 'WooCommerce PayPal Payments' was installed.

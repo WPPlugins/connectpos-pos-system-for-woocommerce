@@ -37,6 +37,7 @@ class Cpos_WordPress {
      * @return array
      */
     public function cpwp_get_current_timezone() {
+        // TODO: refactor using setting group
         return array( 'timezone' => wp_timezone_string() );
     }
 }
