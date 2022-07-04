@@ -4,13 +4,16 @@
  * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
  * Author URI: https://github.com/devconnectpos
- * version: 22.06.20
+ * version: 22.06.29
  * Text Domain: https://connectpos.com
  *
  * @package ConnectPOS
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// wordpress
+include_once ABSPATH . 'wp-admin/includes/plugin.php';
 
 require __DIR__ . '/includes/ConnectPOS.php';
 
