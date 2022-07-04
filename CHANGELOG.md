@@ -1,8 +1,10 @@
 # Changelog
+### 22.07.01
+* Update description content.
 
 ### 22.06.29
-* Update FAQ and Description
-* Integrate WooCommerce Order Status Manager
+* Update FAQ and Description.
+* Integrate WooCommerce Order Status Manager.
 
 ### 22.06.20
 * Update Polylang integration.
