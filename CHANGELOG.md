@@ -1,4 +1,7 @@
 # Changelog
+### 22.07.03
+* Finalize WooCommerce Order Status Manager integration.
+
 ### 22.07.01
 * Update description content.
 
