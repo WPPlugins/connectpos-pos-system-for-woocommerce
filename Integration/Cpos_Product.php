@@ -82,7 +82,6 @@ class Cpos_Product {
      */
     function cpp_product_variants( $response ) {
         $variations       = $response->data['variations'];
-        $variations_res   = [];
         $variations_array = [];
 
         if ( empty( $variations ) || ! is_array( $variations ) ) {
@@ -92,6 +91,8 @@ class Cpos_Product {
         foreach ( $variations as $variation ) {
             $variation_id                    = $variation;
             $variation                       = new WC_Product_Variation( $variation_id );
+
+            $variations_res                  = [];
             $variations_res['id']            = $variation_id;
             $variations_res['on_sale']       = $variation->is_on_sale();
             $variations_res['regular_price'] = (float) $variation->get_regular_price();
@@ -116,6 +117,7 @@ class Cpos_Product {
                 ];
             }
 
+            $variations_res['meta_data']  = $variation->get_meta_data();
             $variations_res['attributes'] = $attributes;
             $variations_array[]           = $variations_res;
         }

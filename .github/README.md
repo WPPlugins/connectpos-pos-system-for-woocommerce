@@ -1,7 +1,7 @@
 # ConnectPOS for WooCommerce Plugin
 
 ## About
-[![Version 22.05.17](https://img.shields.io/badge/Version-22.05.17-1fa69d.svg)](https://github.com/devconnectpos/connectpos-woocommerce/releases/tag/22.05.17)
+[![Version 22.08.08](https://img.shields.io/badge/Version-22.08.08-1fa69d.svg)](https://github.com/devconnectpos/connectpos-woocommerce/releases/tag/22.06.29)
 
 > [ConnectPOS](https://www.connectpos.com/) is a Point of Sale (POS) tailor-made for WooCommerce users. 
 > With the POS system, retailers can enjoy a seamless omnichannel experience with ConnectPOS. 
