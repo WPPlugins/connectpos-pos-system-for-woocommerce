@@ -1,4 +1,7 @@
 # Changelog
+### 22.08.08
+* Update Product List With Meta Data Response.
+
 ### 22.07.03
 * Finalize WooCommerce Order Status Manager integration.
 
