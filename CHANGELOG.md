@@ -1,4 +1,7 @@
 # Changelog
+### 22.10.16
+* Add settings screen
+
 ### 22.08.08
 * Update Product List With Meta Data Response.
 

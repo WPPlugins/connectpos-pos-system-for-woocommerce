@@ -11,8 +11,6 @@ namespace ConnectPOS\Integration;
 use ConnectPOS\Helper\Cpos_Database;
 use WC_Product_Variation;
 use WP_REST_Request;
-use WP_REST_SERVER;
-use WC_REST_Authentication;
 
 /**
  * Class Cpos_Product
@@ -43,34 +41,6 @@ class Cpos_Product {
         add_filter( 'woocommerce_rest_prepare_shop_order_object', [ $this, 'cpp_order_date_time' ], 20, 1 );
 
         add_filter( 'woocommerce_rest_prepare_shop_order_refund_object', [ $this, 'cpp_order_date_time' ], 20, 1 );
-
-        add_action( 'rest_api_init', function () {
-            register_rest_route( 'wc/v3', 'products-count', [
-                'methods'             => WP_REST_SERVER::READABLE,
-                'callback'            => [ $this, 'cpp_get_product_total_count' ],
-                'permission_callback' => '__return_true',
-            ] );
-            new WC_REST_Authentication();
-        } );
-    }
-
-    /**
-     * @param WP_REST_Request $data
-     *
-     * @return mixed
-     */
-    public function cpp_get_product_total_count( WP_REST_Request $data ) {
-        $response = [ 'count' => 0 ];
-        $result   = $this->db->cpdb_clear()->cpdb_select( 'COUNT(ID) as `count`' )
-                             ->cpdb_table( $this->db->cpdb_get_db()->posts )
-                             ->cpdb_where( 'post_type = %s', 'product' )
-                             ->cpdb_first();
-
-        if ( $result && (int) $result->count ) {
-            $response['count'] = (int) $result->count;
-        }
-
-        return $response;
     }
 
     /**
@@ -80,7 +50,7 @@ class Cpos_Product {
      *
      * @return mixed
      */
-    function cpp_product_variants( $response ) {
+    public function cpp_product_variants( $response ) {
         $variations       = $response->data['variations'];
         $variations_array = [];
 
@@ -132,7 +102,7 @@ class Cpos_Product {
      *
      * @return mixed
      */
-    function cpp_order_date_time( $response ) {
+    public function cpp_order_date_time( $response ) {
         if ( $response->data === null ) {
             return $response;
         }
@@ -162,7 +132,7 @@ class Cpos_Product {
      *
      * @return array
      */
-    function cpp_product_date_time_filter( array $args, WP_REST_Request $request ) {
+    public function cpp_product_date_time_filter( array $args, WP_REST_Request $request ) {
         $modified_after  = $request->get_param( 'modified_after_gmt' );
         $modified_before = $request->get_param( 'modified_before_gmt' );
 

@@ -31,7 +31,7 @@ class Cpos_Order {
     const TAX_RATE_ID_STEP = 1000000;
 
     /**
-     * @var CposDatabase
+     * @var Cpos_Database
      */
     protected $db;
 
@@ -49,6 +49,11 @@ class Cpos_Order {
      * @var string
      */
     protected $order_locale;
+
+    /**
+     * @var string
+     */
+    protected $order_tax_config;
 
     /**
      * CposOrder constructor.
@@ -78,12 +83,16 @@ class Cpos_Order {
 
         add_filter( 'woocommerce_order_item_display_meta_key', [ $this, 'cpo_display_cpos_meta_data' ], 20, 1 );
 
-        // Recalculate custom tax rate
+        // Recalculate custom tax rate and order tax config
         add_filter( 'rest_request_before_callbacks', [ $this, 'cpo_set_custom_tax' ], 20, 3 );
 
         add_filter( 'woocommerce_find_rates', [ $this, 'cpo_replace_tax_rate' ], 20, 1 );
 
         add_action( 'woocommerce_before_order_object_save', [ $this, 'cpo_update_custom_tax_data' ], 10, 1 );
+
+        add_action( 'woocommerce_order_before_calculate_totals', [ $this, 'cpo_set_order_tax_config' ], 10, 2 );
+
+        add_filter( 'woocommerce_prices_include_tax', [ $this, 'cpo_set_order_item_tax_config' ], 20, 1 );
 
         // List order refunds endpoint
         add_action( 'rest_api_init', function () {
@@ -94,19 +103,42 @@ class Cpos_Order {
             ] );
             new WC_REST_Authentication();
         } );
-
-        // Count total orders endpoint
-        add_action( 'rest_api_init', function () {
-            register_rest_route( 'wc/v3', 'orders-count', [
-                'methods'             => WP_REST_SERVER::READABLE,
-                'callback'            => [ $this, 'cpo_get_order_total_count' ],
-                'permission_callback' => '__return_true',
-            ] );
-            new WC_REST_Authentication();
-        } );
     }
 
     /**
+     * Set order line item price include tax based on previously saved 'price_include_tax' flag from request
+     *
+     * @param bool $result
+     * @return bool
+     */
+    public function cpo_set_order_item_tax_config($result)
+    {
+        if (empty($this->order_tax_config)) {
+            return $result;
+        }
+
+        return (bool) $this->order_tax_config;
+    }
+
+    /**
+     * Set order price include tax based on previously saved 'price_include_tax' flag from request
+     *
+     * @param bool $and_taxes
+     * @param WC_Order $order
+     * @throws \WC_Data_Exception
+     */
+    public function cpo_set_order_tax_config($and_taxes, $order)
+    {
+        if (empty($this->order_tax_config)) {
+            return;
+        }
+
+        $order->set_prices_include_tax((bool) $this->order_tax_config);
+    }
+
+    /**
+     * Format meta data key before display in admin panel
+     *
      * @param string $display_key
      *
      * @return string
@@ -120,6 +152,8 @@ class Cpos_Order {
     }
 
     /**
+     * Hide mete data with specific cpos key
+     *
      * @param array $result
      *
      * @return array
@@ -133,6 +167,8 @@ class Cpos_Order {
     }
 
     /**
+     * Save hidden meta data temporarily for future use
+     *
      * @param int $item_id
      * @param WC_Order_Item_Product $item
      */
@@ -173,11 +209,12 @@ class Cpos_Order {
             return $response;
         }
 
-        // allow only request from ConnectPOS origin
-        $created_via = $request->get_param( 'created_via' );
-        if ( $created_via !== ConnectPOS::PLUGIN_CODE ) {
+        if ( $request->get_param( 'created_via' ) !== ConnectPOS::PLUGIN_CODE ) {
             return $response;
         }
+
+        // set tax config from request payload
+        $this->order_tax_config = (string) $request->get_param('prices_include_tax');
 
         $tax_lines = $request->get_param( 'tax_lines' );
         if ( ! is_array( $tax_lines ) || empty( $tax_lines ) ) {
@@ -250,25 +287,6 @@ class Cpos_Order {
             $order->remove_item( $tax->get_id() );
             $order->add_item( $tax );
         }
-    }
-
-    /**
-     * @param WP_REST_Request $data
-     *
-     * @return mixed
-     */
-    public function cpo_get_order_total_count( WP_REST_Request $data ) {
-        $response = [ 'count' => 0 ];
-        $result   = $this->db->cpdb_clear()->cpdb_select( 'COUNT(ID) as `count`' )
-                             ->cpdb_table( $this->db->cpdb_get_db()->posts )
-                             ->cpdb_where( 'post_type = %s', 'shop_order' )
-                             ->cpdb_first();
-
-        if ( $result && (int) $result->count ) {
-            $response['count'] = (int) $result->count;
-        }
-
-        return $response;
     }
 
     /**
