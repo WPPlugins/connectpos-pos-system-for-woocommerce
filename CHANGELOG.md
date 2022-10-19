@@ -1,4 +1,7 @@
 # Changelog
+### 22.10.18.1 
+* Update WooCommerce products integration.
+
 ### 22.10.18
 * Add settings screen
 

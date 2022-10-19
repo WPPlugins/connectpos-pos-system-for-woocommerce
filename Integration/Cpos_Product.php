@@ -34,7 +34,7 @@ class Cpos_Product {
 
         add_filter( 'woocommerce_rest_product_object_query', [ $this, 'cpp_product_date_time_filter' ], 10, 2 );
 
-        add_filter( 'woocommerce_rest_prepare_product_object', [ $this, 'cpp_product_variants' ], 20, 1 );
+        add_filter( 'woocommerce_rest_prepare_product_object', [ $this, 'cpp_product_variants' ], 999, 1 );
 
         add_filter( 'woocommerce_rest_prepare_product_variation_object', [ $this, 'cpp_product_variants' ], 20, 1 );
 
