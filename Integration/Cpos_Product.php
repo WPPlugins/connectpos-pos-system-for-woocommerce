@@ -71,6 +71,12 @@ class Cpos_Product {
             $variations_res['quantity']      = $variation->get_stock_quantity();
             $variations_res['manage_stock']  = $variation->get_manage_stock();
             $variations_res['backorders']    = $variation->get_backorders();
+            if ($variation->get_image_id() != 0) {
+                $variationImageAttachment = wp_get_attachment_image_src($variation->get_image_id());
+                if (!empty($variationImageAttachment)) {
+                    $variations_res['image'] = $variationImageAttachment[0];
+                }
+            }
             if ( $variations_res['quantity'] === null ) {
                 $variations_res['quantity'] = '';
             }

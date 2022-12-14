@@ -1,4 +1,7 @@
 # Changelog
+### 22.12.14
+* Update variations image url
+
 ### 22.11.08
 * Update variations response data
 

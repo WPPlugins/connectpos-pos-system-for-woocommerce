@@ -4,7 +4,7 @@
  * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
  * Author URI: https://github.com/devconnectpos
- * version: 22.11.08
+ * version: 22.12.14
  * Text Domain: https://connectpos.com
  *
  * @package ConnectPOS
