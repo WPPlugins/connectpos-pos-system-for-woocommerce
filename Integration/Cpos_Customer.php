@@ -20,8 +20,8 @@ class Cpos_Customer {
      * @return void
      */
     public function __construct() {
-        add_action( 'user_register', [ $this, 'cpc_init_session' ], 10);
-        add_action( 'woocommerce_new_customer', [ $this, 'cpc_close_session' ], 10);
+        add_action( 'user_register', array( $this, 'cpc_init_session' ), 10);
+        add_action( 'woocommerce_new_customer', array( $this, 'cpc_close_session' ), 10);
     }
 
     /**

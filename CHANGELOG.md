@@ -1,4 +1,7 @@
 # Changelog
+### 22.12.21
+* Update php syntax.
+
 ### 22.12.14
 * Update variations image url
 

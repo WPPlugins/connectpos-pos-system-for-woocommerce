@@ -34,7 +34,7 @@ class Cpos_GiftCard {
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'gift-card', [
                 'methods'             => WP_REST_SERVER::READABLE,
-                'callback'            => [ $this, 'cpgc_get_gift_card' ],
+                'callback'            => array( $this, 'cpgc_get_gift_card' ),
                 'permission_callback' => '__return_true',
             ] );
             new WC_REST_Authentication();

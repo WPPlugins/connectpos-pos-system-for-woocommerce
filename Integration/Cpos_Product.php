@@ -32,15 +32,15 @@ class Cpos_Product {
     public function __construct( Cpos_Database $db ) {
         $this->db = $db;
 
-        add_filter( 'woocommerce_rest_product_object_query', [ $this, 'cpp_product_date_time_filter' ], 10, 2 );
+        add_filter( 'woocommerce_rest_product_object_query', array( $this, 'cpp_product_date_time_filter' ), 10, 2 );
 
-        add_filter( 'woocommerce_rest_prepare_product_object', [ $this, 'cpp_product_variants' ], 999, 1 );
+        add_filter( 'woocommerce_rest_prepare_product_object', array( $this, 'cpp_product_variants' ), 999, 1 );
 
-        add_filter( 'woocommerce_rest_prepare_product_variation_object', [ $this, 'cpp_product_variants' ], 20, 1 );
+        add_filter( 'woocommerce_rest_prepare_product_variation_object', array( $this, 'cpp_product_variants' ), 20, 1 );
 
-        add_filter( 'woocommerce_rest_prepare_shop_order_object', [ $this, 'cpp_order_date_time' ], 20, 1 );
+        add_filter( 'woocommerce_rest_prepare_shop_order_object', array( $this, 'cpp_order_date_time' ), 20, 1 );
 
-        add_filter( 'woocommerce_rest_prepare_shop_order_refund_object', [ $this, 'cpp_order_date_time' ], 20, 1 );
+        add_filter( 'woocommerce_rest_prepare_shop_order_refund_object', array( $this, 'cpp_order_date_time' ), 20, 1 );
     }
 
     /**

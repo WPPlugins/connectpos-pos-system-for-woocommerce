@@ -66,39 +66,39 @@ class Cpos_Order {
         $this->db = $db;
 
         // handle conflict when refund with WooCommerce Advanced Dynamic Pricing Plugin
-        add_action( 'woocommerce_order_after_calculate_totals', [ $this, 'cpo_handle_conflict_refund' ], 9, 0 );
+        add_action( 'woocommerce_order_after_calculate_totals', array( $this, 'cpo_handle_conflict_refund' ), 9, 0 );
 
         // update order gift card, reward point meta data
-        add_action( 'woocommerce_update_order', [ $this, 'cpo_update_meta_after_create_order' ], 10, 1 );
+        add_action( 'woocommerce_update_order', array( $this, 'cpo_update_meta_after_create_order' ), 10, 1 );
 
         // order email with custom locale
-        add_action( 'woocommerce_order_status_changed', [ $this, 'cpo_calculate_order_total' ], 10, 1 );
+        add_action( 'woocommerce_order_status_changed', array( $this, 'cpo_calculate_order_total' ), 10, 1 );
 
-        add_action( 'woocommerce_new_order', [ $this, 'cpo_order_email_locale' ], 10, 1 );
+        add_action( 'woocommerce_new_order', array( $this, 'cpo_order_email_locale' ), 10, 1 );
 
         // order item cpos meta data
-        add_filter( 'woocommerce_hidden_order_itemmeta', [ $this, 'cpos_hide_hidden_cpos_meta_data' ], 20, 1 );
+        add_filter( 'woocommerce_hidden_order_itemmeta', array( $this, 'cpos_hide_hidden_cpos_meta_data' ), 20, 1 );
 
-        add_action( 'woocommerce_before_order_itemmeta', [ $this, 'cpo_get_hidden_cpos_meta_data' ], 10, 2 );
+        add_action( 'woocommerce_before_order_itemmeta', array( $this, 'cpo_get_hidden_cpos_meta_data' ), 10, 2 );
 
-        add_filter( 'woocommerce_order_item_display_meta_key', [ $this, 'cpo_display_cpos_meta_data' ], 20, 1 );
+        add_filter( 'woocommerce_order_item_display_meta_key', array( $this, 'cpo_display_cpos_meta_data' ), 20, 1 );
 
         // Recalculate custom tax rate and order tax config
-        add_filter( 'rest_request_before_callbacks', [ $this, 'cpo_set_custom_tax' ], 20, 3 );
+        add_filter( 'rest_request_before_callbacks', array( $this, 'cpo_set_custom_tax' ), 20, 3 );
 
-        add_filter( 'woocommerce_find_rates', [ $this, 'cpo_replace_tax_rate' ], 20, 1 );
+        add_filter( 'woocommerce_find_rates', array( $this, 'cpo_replace_tax_rate' ), 20, 1 );
 
-        add_action( 'woocommerce_before_order_object_save', [ $this, 'cpo_update_custom_tax_data' ], 10, 1 );
+        add_action( 'woocommerce_before_order_object_save', array( $this, 'cpo_update_custom_tax_data' ), 10, 1 );
 
-        add_action( 'woocommerce_order_before_calculate_totals', [ $this, 'cpo_set_order_tax_config' ], 10, 2 );
+        add_action( 'woocommerce_order_before_calculate_totals', array( $this, 'cpo_set_order_tax_config' ), 10, 2 );
 
-        add_filter( 'woocommerce_prices_include_tax', [ $this, 'cpo_set_order_item_tax_config' ], 20, 1 );
+        add_filter( 'woocommerce_prices_include_tax', array( $this, 'cpo_set_order_item_tax_config' ), 20, 1 );
 
         // List order refunds endpoint
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'order-refunds', [
                 'methods'             => WP_REST_SERVER::READABLE,
-                'callback'            => [ $this, 'cpo_get_order_refunds' ],
+                'callback'            => array( $this, 'cpo_get_order_refunds' ),
                 'permission_callback' => '__return_true',
             ] );
             new WC_REST_Authentication();
@@ -308,7 +308,7 @@ class Cpos_Order {
             return;
         }
 
-        remove_action( 'woocommerce_update_order', [ $this, 'cpo_update_meta_after_create_order' ], 10 );
+        remove_action( 'woocommerce_update_order', array( $this, 'cpo_update_meta_after_create_order' ), 10 );
 
         $post_meta_table = $this->db->cpdb_get_db()->postmeta;
         $gc_code         = $this->db->cpdb_clear()
@@ -433,8 +433,8 @@ class Cpos_Order {
 
             if ( $locale_lang === $locale_value ) {
                 $this->order_locale = $elem;
-                add_filter( 'plugin_locale', [ $this, 'cpo_plugin_locale' ], 100 );
-                add_filter( 'locale', [ $this, 'cpo_plugin_locale' ], 100 );
+                add_filter( 'plugin_locale', array( $this, 'cpo_plugin_locale' ), 100 );
+                add_filter( 'locale', array( $this, 'cpo_plugin_locale' ), 100 );
             }
         }
         $this->db->cpdb_clear()

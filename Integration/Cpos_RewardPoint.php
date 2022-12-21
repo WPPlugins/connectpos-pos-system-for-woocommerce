@@ -43,7 +43,7 @@ class Cpos_RewardPoint {
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'reward-points-options', [
                 'methods'             => WP_REST_SERVER::READABLE,
-                'callback'            => [ $this, 'cprp_get_reward_points' ],
+                'callback'            => array( $this, 'cprp_get_reward_points' ),
                 'permission_callback' => '__return_true',
             ] );
             new WC_REST_Authentication();
@@ -54,7 +54,7 @@ class Cpos_RewardPoint {
                 'customer',
                 'meta_data',
                 [
-                    'get_callback' => [ $this, 'cprp_get_user_reward_points' ],
+                    'get_callback' => array( $this, 'cprp_get_user_reward_points' ),
                     'schema'       => [ 'type' => 'array' ]
                 ]
             );

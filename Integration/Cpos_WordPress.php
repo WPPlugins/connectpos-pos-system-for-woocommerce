@@ -25,7 +25,7 @@ class Cpos_WordPress {
      */
     public function __construct() {
         // timezone setting
-        add_filter( 'woocommerce_settings-' . self::SETTING_GROUP, [ $this, 'cpwp_get_setting_timezone' ] );
+        add_filter( 'woocommerce_settings-' . self::SETTING_GROUP, array( $this, 'cpwp_get_setting_timezone' ) );
 
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'timezone', array(
