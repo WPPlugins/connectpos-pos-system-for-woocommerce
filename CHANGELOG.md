@@ -1,4 +1,7 @@
 # Changelog
+### 23.01.03 
+* Add 'order from' and 'payment status' columns in order list screen.
+
 ### 22.12.21
 * Update php syntax.
 

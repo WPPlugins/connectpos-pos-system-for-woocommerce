@@ -103,6 +103,9 @@ class Cpos_Order {
             ] );
             new WC_REST_Authentication();
         } );
+
+	// Payment status column
+	add_action( 'wp_loaded', array( $this, 'custom_columns' ), 20 );
     }
 
     /**
@@ -675,4 +678,72 @@ class Cpos_Order {
         ];
 
     }
+
+	public function custom_columns() {
+		add_filter( 'manage_edit-shop_order_columns', array( $this, 'add_order_column' ), 100 );
+		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'order_column' ), 10, 2 );
+		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'source_column' ), 10, 3 );
+	}
+
+    /**
+	 * Adds the payment status column in the orders list table.
+	 *
+	 * @since 0.1
+	 *
+	 * @param array $columns List of table columns.
+	 * @return array modified list of columns.
+	 */
+	public function add_order_column( $columns ) {
+        $first_part_columns = array_slice( $columns, 0, 3 );
+        $second_part_columns = array_slice( $columns, 3 );
+        $first_part_columns['order_from'] = 'Order from';
+        $first_part_columns['payment_status'] = 'Payment status';
+
+		return array_merge( $first_part_columns, $second_part_columns );
+	}
+
+	/**
+	 * Fills the payment status column of each order.
+	 *
+	 * @since 0.1
+	 *
+	 * @param string $column  Column name.
+	 * @param int    $post_id Order ID.
+	 */
+	public function order_column( $column, $post_id ) {
+        $order = wc_get_order( $post_id );
+        $source = $order->get_meta('Source');
+        
+		if ( 'payment_status' == $column ) {
+            if ($source != 'in_store' && $source != 'In Store') {
+                $is_paid = !is_null($order->get_date_paid());
+                echo '<span style="text-transform: capitalize">' . ( $is_paid ? 'Paid' : 'Unpaid' ) . '</span>';
+                return;
+            }
+
+			echo '<span style="text-transform: capitalize">' . join(' ', explode('_', $order->get_meta('_cpos_payment_status'))) . '</span>';
+		}
+
+	}
+
+	/**
+	 * Fills the order from column of each order.
+	 *
+	 * @since 0.1
+	 *
+	 * @param string $column  Column name.
+	 * @param int    $post_id Order ID.
+	 */
+	public function source_column( $column, $post_id ) {
+        $order = wc_get_order( $post_id );
+        $source = $order->get_meta('Source');
+        
+		if ( 'order_from' == $column ) {
+            if ($source == 'in_store' || $source == 'In Store') {
+                echo '<span style="text-transform: capitalize">' . 'In Store' . '</span>';
+                return;
+            }
+			echo '<span style="text-transform: capitalize">' . 'Ecommerce' . '</span>';
+		}
+	}
 }
