@@ -683,6 +683,7 @@ class Cpos_Order {
 		add_filter( 'manage_edit-shop_order_columns', array( $this, 'add_order_column' ), 100 );
 		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'order_column' ), 10, 2 );
 		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'source_column' ), 10, 3 );
+		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'paid_amount_column' ), 10, 3 );
 	}
 
     /**
@@ -694,12 +695,11 @@ class Cpos_Order {
 	 * @return array modified list of columns.
 	 */
 	public function add_order_column( $columns ) {
-        $first_part_columns = array_slice( $columns, 0, 3 );
-        $second_part_columns = array_slice( $columns, 3 );
-        $first_part_columns['order_from'] = 'Order from';
-        $first_part_columns['payment_status'] = 'Payment status';
+        $columns['order_from'] = 'Order from';
+        $columns['payment_status'] = 'Payment status';
+        $columns['paid_amount'] = 'Paid amount';
 
-		return array_merge( $first_part_columns, $second_part_columns );
+		return $columns;
 	}
 
 	/**
@@ -744,6 +744,51 @@ class Cpos_Order {
                 return;
             }
 			echo '<span style="text-transform: capitalize">' . 'Ecommerce' . '</span>';
+		}
+	}
+
+    private function get_meta_payment(WC_Meta_Data $meta_data)
+    {
+        return str_contains($meta_data->get_data()['key'], 'Payment: ');
+    }
+
+    private function reduce_payment_amount($prev, $current_meta)
+    {
+        return $prev + floatval($current_meta->get_data()['value']);
+    }
+
+	/**
+	 * Fills the order from column of each order.
+	 *
+	 * @since 0.1
+	 *
+	 * @param string $column  Column name.
+	 * @param int    $post_id Order ID.
+	 */
+	public function paid_amount_column( $column, $post_id ) {
+        $order = wc_get_order( $post_id );
+        $source = $order->get_meta('Source');
+        $meta_data = $order->get_meta_data();
+        $meta_payments = array_filter($meta_data, [$this, 'get_meta_payment']);
+        $has_date_paid = !is_null($order->get_date_paid());
+
+        if ($source == 'in_store' || $source == 'In Store') {
+            $total = array_reduce($meta_payments, [$this, 'reduce_payment_amount'], 0);
+            if ($total > $order->get_total())
+            {
+                $total = $order->get_total();
+            }
+
+            $total_paid = wc_price($total);
+        } else {
+            if ($has_date_paid) {
+                $total_paid = wc_price(floatval($order->get_total()));
+            } else {
+                $total_paid = wc_price(0);
+            }
+        }
+		if ( 'paid_amount' == $column ) {
+			echo '<span style="text-transform: capitalize">' . $total_paid . '</span>';
 		}
 	}
 }

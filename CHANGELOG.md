@@ -1,4 +1,7 @@
 # Changelog
+### 23.01.18
+* Add 'paid amount' column in order list screen.
+
 ### 23.01.03 
 * Add 'order from' and 'payment status' columns in order list screen.
 
