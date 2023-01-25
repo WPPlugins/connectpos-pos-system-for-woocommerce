@@ -1,4 +1,7 @@
 # Changelog
+### 23.01.19
+* Update key columns in order list.
+
 ### 23.01.18
 * Add 'paid amount' column in order list screen.
 

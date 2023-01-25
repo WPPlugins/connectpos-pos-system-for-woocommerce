@@ -680,10 +680,10 @@ class Cpos_Order {
     }
 
 	public function custom_columns() {
-		add_filter( 'manage_edit-shop_order_columns', array( $this, 'add_order_column' ), 100 );
+		add_filter( 'manage_edit-shop_order_columns', array( $this, 'add_order_column' ), PHP_INT_MAX );
 		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'order_column' ), 10, 2 );
-		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'source_column' ), 10, 3 );
-		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'paid_amount_column' ), 10, 3 );
+		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'source_column' ), 10, 2 );
+		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'paid_amount_column' ), 10, 2 );
 	}
 
     /**
@@ -695,9 +695,9 @@ class Cpos_Order {
 	 * @return array modified list of columns.
 	 */
 	public function add_order_column( $columns ) {
-        $columns['order_from'] = 'Order from';
-        $columns['payment_status'] = 'Payment status';
-        $columns['paid_amount'] = 'Paid amount';
+        $columns['cpos_order_from'] = 'Order from';
+        $columns['cpos_payment_status'] = 'Payment status';
+        $columns['cpos_paid_amount'] = 'Paid amount';
 
 		return $columns;
 	}
@@ -714,7 +714,7 @@ class Cpos_Order {
         $order = wc_get_order( $post_id );
         $source = $order->get_meta('Source');
         
-		if ( 'payment_status' == $column ) {
+		if ( 'cpos_payment_status' == $column ) {
             if ($source != 'in_store' && $source != 'In Store') {
                 $is_paid = !is_null($order->get_date_paid());
                 echo '<span style="text-transform: capitalize">' . ( $is_paid ? 'Paid' : 'Unpaid' ) . '</span>';
@@ -738,7 +738,7 @@ class Cpos_Order {
         $order = wc_get_order( $post_id );
         $source = $order->get_meta('Source');
         
-		if ( 'order_from' == $column ) {
+		if ( 'cpos_order_from' == $column ) {
             if ($source == 'in_store' || $source == 'In Store') {
                 echo '<span style="text-transform: capitalize">' . 'In Store' . '</span>';
                 return;
@@ -787,7 +787,7 @@ class Cpos_Order {
                 $total_paid = wc_price(0);
             }
         }
-		if ( 'paid_amount' == $column ) {
+		if ( 'cpos_paid_amount' == $column ) {
 			echo '<span style="text-transform: capitalize">' . $total_paid . '</span>';
 		}
 	}
