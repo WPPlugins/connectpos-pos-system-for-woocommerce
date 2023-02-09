@@ -1,4 +1,7 @@
 # Changelog
+### 23.02.09
+* Show total paid and remain in order detail.
+
 ### 23.01.19
 * Update key columns in order list.
 

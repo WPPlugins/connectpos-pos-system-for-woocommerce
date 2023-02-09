@@ -106,6 +106,7 @@ class Cpos_Order {
 
 	// Payment status column
 	add_action( 'wp_loaded', array( $this, 'custom_columns' ), 20 );
+	add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'cpo_adjust_paid_amount' ), 20 );
     }
 
     /**
@@ -790,5 +791,60 @@ class Cpos_Order {
 		if ( 'cpos_paid_amount' == $column ) {
 			echo '<span style="text-transform: capitalize">' . $total_paid . '</span>';
 		}
+	}
+
+    function getElementByClass(&$parentNode, $tagName, $className, $offset = 0) {
+        $response = false;
+    
+        $childNodeList = $parentNode->getElementsByTagName($tagName);
+        $tagCount = 0;
+        for ($i = 0; $i < $childNodeList->length; $i++) {
+            $temp = $childNodeList->item($i);
+            if (stripos($temp->getAttribute('class'), $className) !== false) {
+                if ($tagCount == $offset) {
+                    $response = $temp;
+                    break;
+                }
+    
+                $tagCount++;
+            }
+    
+        }
+    
+        return $response;
+    }
+
+	/**
+	 * Create hooks handle displayed order paid amount.
+	 */
+	public function cpo_adjust_paid_amount( $order_id ) {
+        $order        = wc_get_order( $order_id );
+        $source = $order->get_meta('Source');
+        $meta_data = $order->get_meta_data();
+        $meta_payments = array_filter($meta_data, [$this, 'get_meta_payment']);
+        $has_date_paid = !is_null($order->get_date_paid());
+        $total = 0;
+        if ($source == 'in_store' || $source == 'In Store') {
+            $total = array_reduce($meta_payments, [$this, 'reduce_payment_amount'], 0);
+            if ($total > $order->get_total())
+            {
+                $total = $order->get_total();
+            }
+
+            $total_paid = wc_price($total, array( 'currency' => $order->get_currency()));
+        } else {
+            if ($has_date_paid) {
+                $total_paid = wc_price(floatval($order->get_total()), array( 'currency' => $order->get_currency()));
+                $total = floatval($order->get_total());
+            } else {
+                $total_paid = wc_price(0, array( 'currency' => $order->get_currency()));
+            }
+        }
+
+        $remain = floatval($total) - floatval($order->get_total());
+        $isShowRemainSection = $remain <= 0 ? 1 : 0;
+
+        $script = "<div><script>let intervalId;intervalId=setInterval(function(){let t=document.getElementsByClassName(\"wc-order-totals\"),e;t&&t.length;for(let r=0;r<t.length;r++){let o=t[r];if(o.innerHTML.includes(\"". translate( 'Paid', 'woocommerce' ) ."\")){e=o;break}}if(!e){clearInterval(intervalId);return}let l=e.querySelector(\"td.total\");if(l){if(l.innerHTML='". $total_paid ."',1 === ". $isShowRemainSection ."){let d=document.createElement(\"table\");d.className=\"wc-order-totals\",d.style=\"border-top: 1px solid #999; margin-top:12px; padding-top:12px\",d.innerHTML=`<tbody><tr><td class=\"label\" style=\"color: #d93025\">Remain:</td><td width=\"1%\"></td><td class=\"total\" style=\"color: #d93025\">". wc_price(abs($remain), array( 'currency' => $order->get_currency())) ."</td></tr></tbody>`;let n=document.querySelector(\"div#woocommerce-order-items .wc-order-data-row.wc-order-totals-items\");n&&n.appendChild(d)}clearInterval(intervalId)}},100);</script></div>";
+        echo $script;
 	}
 }
