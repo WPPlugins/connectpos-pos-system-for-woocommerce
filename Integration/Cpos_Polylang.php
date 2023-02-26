@@ -32,6 +32,11 @@ class Cpos_Polylang {
      */
     public function __construct( Cpos_Database $db ) {
         $this->db = $db;
+
+        if ( ! class_exists( 'Polylang_Woocommerce' ) ) {
+            return;
+        }
+
         add_action( 'rest_api_init', function () {
             register_rest_field(
                 'product',

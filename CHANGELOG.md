@@ -1,4 +1,7 @@
 # Changelog
+### 23.02.26
+* Fix bug crash if plugin Polylang was not installed.
+
 ### 23.02.09
 * Show total paid and remain in order detail.
 
