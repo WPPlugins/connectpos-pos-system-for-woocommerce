@@ -308,7 +308,7 @@ class Cpos_Order {
      * @return void
      */
     public function cpo_update_meta_after_create_order( $order_id ) {
-        if ( ! class_exists( 'WC_Customer' ) || ! class_exists( 'WC_Points_Rewards_Manager' ) ) {
+        if ( ! class_exists( 'WC_Customer' ) || ! class_exists( 'WC_Gift_Cards' ) ) {
             return;
         }
 
