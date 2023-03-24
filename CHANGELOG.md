@@ -1,4 +1,7 @@
 # Changelog
+### 23.03.24
+* Fix bug crash app.
+
 ### 23.03.14
 * Fix bug cannot integrate with woocommerce gift card.
 
