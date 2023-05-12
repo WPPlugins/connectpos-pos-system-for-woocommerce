@@ -10,6 +10,7 @@ namespace ConnectPOS\Integration;
 
 use ConnectPOS\ConnectPOS;
 use ConnectPOS\Helper\Cpos_Database;
+use WC_API_Exception;
 use WC_Meta_Data;
 use WC_Order_Item_Product;
 use WP_REST_Response;
@@ -107,6 +108,7 @@ class Cpos_Order {
 	// Payment status column
 	add_action( 'wp_loaded', array( $this, 'custom_columns' ), 20 );
 	add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'cpo_adjust_paid_amount' ), 20 );
+	add_action( 'woocommerce_rest_insert_shop_order_object', array( $this, 'cpo_update_suborders' ), 10, 3 );
     }
 
     /**
@@ -846,5 +848,34 @@ class Cpos_Order {
 
         $script = "<div><script>let intervalId;intervalId=setInterval(function(){let t=document.getElementsByClassName(\"wc-order-totals\"),e;t&&t.length;for(let r=0;r<t.length;r++){let o=t[r];if(o.innerHTML.includes(\"". translate( 'Paid', 'woocommerce' ) ."\")){e=o;break}}if(!e){clearInterval(intervalId);return}let l=e.querySelector(\"td.total\");if(l){if(l.innerHTML='". $total_paid ."',1 === ". $isShowRemainSection ."){let d=document.createElement(\"table\");d.className=\"wc-order-totals\",d.style=\"border-top: 1px solid #999; margin-top:12px; padding-top:12px\",d.innerHTML=`<tbody><tr><td class=\"label\" style=\"color: #d93025\">Remain:</td><td width=\"1%\"></td><td class=\"total\" style=\"color: #d93025\">". wc_price(abs($remain), array( 'currency' => $order->get_currency())) ."</td></tr></tbody>`;let n=document.querySelector(\"div#woocommerce-order-items .wc-order-data-row.wc-order-totals-items\");n&&n.appendChild(d)}clearInterval(intervalId)}},100);</script></div>";
         echo $script;
+	}
+
+	/**
+	 * Update suborder of MVX plugin.
+	 */
+	public function cpo_update_suborders( $order, $request, $creating ) {
+        if ( ! class_exists( 'MVX_Admin' ) || $creating ) {
+            return;
+        }
+
+        $suborder = wc_get_order( $order->get_id() + 1 );
+        if ( ! $suborder ) {
+            return;
+        }
+
+        $id = $order->get_id() + 1;
+        $data  = apply_filters( 'woocommerce_api_edit_order_data', $order, $id, $this );
+
+        $suborder->set_status( $order->get_status() );
+        $order_meta = $suborder->get_meta();
+        $suborder->save();
+
+        foreach ( $order_meta as $meta_key => $meta_value ) {
+			if ( is_string( $meta_key ) && ! is_protected_meta( $meta_key ) && is_scalar( $meta_value ) ) {
+				update_post_meta( $id, $meta_key, $meta_value );
+			}
+		}
+
+        wc_update_order( $order_args );
 	}
 }
