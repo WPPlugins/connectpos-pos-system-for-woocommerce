@@ -4,7 +4,7 @@ Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, fashion p
 Requires at least: 5.4.0
 Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 23.05.12
+Stable tag: 23.05.19
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,6 +64,9 @@ We support 50+ integrations, covering a wide range of systems such as payment ga
 6. Multiple integrated payment methods for retailers when using ConnectPOS POS integration
 
 == Changelog ==
+= 23.05.19 =
+* Use WC_Points_Rewards_Manager namespace.
+
 = 23.05.12 =
 * Handle case create more than 1 suborder when add payments.
 

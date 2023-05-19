@@ -20,6 +20,7 @@ use WC_REST_Authentication;
 use WP_HTTP_Response;
 use WP_Error;
 use WC_Order;
+use WC_Points_Rewards_Manager;
 
 /**
  * Class Cpos_Order

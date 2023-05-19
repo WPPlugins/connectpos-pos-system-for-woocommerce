@@ -1,4 +1,7 @@
 # Changelog
+### 23.05.19
+* Use WC_Points_Rewards_Manager namespace.
+
 ### 23.05.12
 * Handle case create more than 1 suborder when add payments.
 
