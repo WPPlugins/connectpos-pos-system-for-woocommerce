@@ -9,6 +9,7 @@
 namespace ConnectPOS\Integration;
 
 use ConnectPOS\Helper\Cpos_Database;
+use Iconic_WAS_Fees;
 use WC_Product_Variation;
 use WP_REST_Request;
 
@@ -53,6 +54,10 @@ class Cpos_Product {
     public function cpp_product_variants( $response ) {
         $variations       = $response->data['variations'];
         $variations_array = [];
+
+        $product = wc_get_product($response->id);
+
+        var_dump(Iconic_WAS_Fees::get_fees($product));
 
         if ( empty( $variations ) || ! is_array( $variations ) ) {
             return $response;

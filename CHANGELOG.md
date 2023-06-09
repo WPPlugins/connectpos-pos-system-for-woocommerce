@@ -1,4 +1,7 @@
 # Changelog
+### 23.06.09
+* Integration with WooCommerce Attribute Swatches by Iconic.
+
 ### 23.05.19
 * Use WC_Points_Rewards_Manager namespace.
 
