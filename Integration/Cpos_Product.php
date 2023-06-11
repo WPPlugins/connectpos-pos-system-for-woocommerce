@@ -55,9 +55,15 @@ class Cpos_Product {
         $variations       = $response->data['variations'];
         $variations_array = [];
 
-        $product = wc_get_product($response->id);
+        $product = wc_get_product($response->data['id']);
 
-        var_dump(Iconic_WAS_Fees::get_fees($product));
+        if ( class_exists( 'Iconic_WAS_Fees' ) ) {
+            $iconic_was_fees = Iconic_WAS_Fees::get_fees($product);
+
+            if ( $iconic_was_fees ) {
+                $response->data['iconic_was_fees'] = $iconic_was_fees;
+            }
+        }
 
         if ( empty( $variations ) || ! is_array( $variations ) ) {
             return $response;

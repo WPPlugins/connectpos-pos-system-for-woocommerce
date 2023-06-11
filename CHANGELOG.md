@@ -1,4 +1,7 @@
 # Changelog
+### 23.06.11
+* Fix bug crash app.
+
 ### 23.06.09
 * Integration with WooCommerce Attribute Swatches by Iconic.
 

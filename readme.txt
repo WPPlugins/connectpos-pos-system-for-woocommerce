@@ -4,7 +4,7 @@ Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, fashion p
 Requires at least: 5.4.0
 Tested up to: 6.0
 Requires PHP: 7.0
-Stable tag: 23.06.09
+Stable tag: 23.06.11
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,6 +64,9 @@ We support 50+ integrations, covering a wide range of systems such as payment ga
 6. Multiple integrated payment methods for retailers when using ConnectPOS POS integration
 
 == Changelog ==
+= 23.06.11 =
+* Fix bug crash app.
+
 = 23.06.09 =
 * Integration with WooCommerce Attribute Swatches by Iconic.
 
