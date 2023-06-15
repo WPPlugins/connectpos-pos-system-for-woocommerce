@@ -21,6 +21,11 @@ use WP_HTTP_Response;
 use WP_Error;
 use WC_Order;
 use WC_Points_Rewards_Manager;
+use MyParcelNL\WooCommerce\includes\admin\OrderSettings;
+use WPO\WC\MyParcel\Compatibility\WC_Core as WCX;
+use MyParcelNL\WooCommerce\includes\admin\Messages;
+use WCMP_Export;
+use WPO_WCPDF;
 
 /**
  * Class Cpos_Order
@@ -106,10 +111,25 @@ class Cpos_Order {
             new WC_REST_Authentication();
         } );
 
-	// Payment status column
-	add_action( 'wp_loaded', array( $this, 'custom_columns' ), 20 );
-	add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'cpo_adjust_paid_amount' ), 20 );
-	add_action( 'woocommerce_rest_insert_shop_order_object', array( $this, 'cpo_update_suborders' ), 10, 3 );
+        // Payment status column
+        add_action( 'wp_loaded', array( $this, 'custom_columns' ), 20 );
+        add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'cpo_adjust_paid_amount' ), 20 );
+        add_action( 'woocommerce_rest_insert_shop_order_object', array( $this, 'cpo_update_suborders' ), 10, 3 );
+
+        // Packing slip & Shipping label
+        // if ( class_exists( 'WPO_WCPDF' ) ) {
+            add_action('rest_api_init', function () {
+                register_rest_route('wc/v3', 'myparcel-export', [
+                    'methods'             => WP_REST_SERVER::CREATABLE,
+                    'callback'            => array($this, 'cpo_myparcel_export'),
+                    'permission_callback' => '__return_true',
+                ]);
+                new WC_REST_Authentication();
+            });
+            add_filter('wpo_wcpdf_guest_access_enabled', array($this, 'cpo_allow_guest_and_private_for_wcpdf'), 20, 2);
+            add_filter('wpo_wcpdf_check_privs', array($this, 'cpo_allow_guest_and_private_for_wcpdf'), 20, 2);
+            add_filter('wc_myparcel_check_privs', array($this, 'cpo_allow_guest_and_private_for_myparcel'), 20, 2);
+        // }
     }
 
     /**
@@ -879,4 +899,43 @@ class Cpos_Order {
 
         wc_update_order( $order_args );
 	}
+
+    public function cpo_allow_guest_and_private_for_wcpdf( $value )
+    {
+        if ($_REQUEST['action'] == 'generate_wpo_wcpdf' && $_REQUEST['document_type'] == 'packing-slip') {
+            return true;
+        }
+
+        return $value;
+    }
+
+    public function cpo_allow_guest_and_private_for_myparcel( $value )
+    {
+        if ($_REQUEST['action'] == 'wcmp_export' && $_REQUEST['request'] == 'get_labels') {
+            return true;
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param WP_REST_Request $data
+     *
+     * @return mixed
+     */
+    public function cpo_myparcel_export(WP_REST_Request $data)
+    {
+        $body = $data->get_body();
+        $jsonBody = json_decode($body, true);
+        $order_id = $jsonBody['order_id'];
+
+        if ( ! $order_id ) {
+            return json_decode('{}');
+        }
+
+        $wcmp_export = new WCMP_Export();
+        $wcmp_export->exportByOrderId($order_id);
+
+        return json_decode('{}');
+    }
 }

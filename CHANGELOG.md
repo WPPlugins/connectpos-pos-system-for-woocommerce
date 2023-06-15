@@ -1,4 +1,7 @@
 # Changelog
+### 23.06.15
+* Packing slip and export MyParcel.
+
 ### 23.06.11
 * Fix bug crash app.
 
