@@ -1,4 +1,7 @@
 # Changelog
+### 23.06.16
+* Fix bug crash gc.
+
 ### 23.06.15
 * Packing slip and export MyParcel.
 

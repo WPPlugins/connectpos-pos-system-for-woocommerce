@@ -373,7 +373,7 @@ class Cpos_Order {
         $customerID    = $order->get_customer_id();
         $customerEmail = (string) $order->get_billing_email();
 
-        if ( ! $old_gc_code || ( $old_gc_code->meta_value !== $gc_code->meta_value ) ) {
+        if ( ( ! $old_gc_code || ( $old_gc_code->meta_value !== $gc_code->meta_value ) ) && ! is_null($gc_code) && ! is_null($gc_code->meta_value) ) {
             $this->db->cpdb_clear()
                      ->cpdb_table( 'wp_woocommerce_gc_activity' )
                      ->cpdb_insert( [
