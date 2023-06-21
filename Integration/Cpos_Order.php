@@ -117,18 +117,18 @@ class Cpos_Order {
         add_action( 'woocommerce_rest_insert_shop_order_object', array( $this, 'cpo_update_suborders' ), 10, 3 );
 
         // Packing slip & Shipping label
-        // if ( class_exists( 'WPO_WCPDF' ) ) {
-            add_action('rest_api_init', function () {
-                register_rest_route('wc/v3', 'myparcel-export', [
-                    'methods'             => WP_REST_SERVER::CREATABLE,
-                    'callback'            => array($this, 'cpo_myparcel_export'),
-                    'permission_callback' => '__return_true',
-                ]);
-                new WC_REST_Authentication();
-            });
-            add_filter('wpo_wcpdf_guest_access_enabled', array($this, 'cpo_allow_guest_and_private_for_wcpdf'), 20, 2);
-            add_filter('wpo_wcpdf_check_privs', array($this, 'cpo_allow_guest_and_private_for_wcpdf'), 20, 2);
-            add_filter('wc_myparcel_check_privs', array($this, 'cpo_allow_guest_and_private_for_myparcel'), 20, 2);
+        // if ( class_exists( 'WCMP_Export' ) ) {
+        add_action('rest_api_init', function () {
+            register_rest_route('wc/v3', 'myparcel-export', [
+                'methods'             => WP_REST_SERVER::CREATABLE,
+                'callback'            => array($this, 'cpo_myparcel_export'),
+                'permission_callback' => '__return_true',
+            ]);
+            new WC_REST_Authentication();
+        });
+        add_filter('wpo_wcpdf_guest_access_enabled', array($this, 'cpo_allow_guest_and_private_for_wcpdf'), 20, 2);
+        add_filter('wpo_wcpdf_check_privs', array($this, 'cpo_allow_guest_and_private_for_wcpdf'), 20, 2);
+        add_filter('wc_myparcel_check_privs', array($this, 'cpo_allow_guest_and_private_for_myparcel'), 20, 2);
         // }
     }
 
@@ -911,8 +911,10 @@ class Cpos_Order {
 
     public function cpo_allow_guest_and_private_for_myparcel( $value )
     {
-        if ($_REQUEST['action'] == 'wcmp_export' && $_REQUEST['request'] == 'get_labels') {
-            return true;
+        if ( $_SERVER['action'] == 'wcmp_export' && $_SERVER['request'] == 'get_labels' ) {
+			if ( ! $value ) {
+	            return true;
+			}
         }
 
         return $value;

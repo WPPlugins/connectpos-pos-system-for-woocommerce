@@ -1,4 +1,7 @@
 # Changelog
+### 23.06.21
+* Export MyParcel from MSI.
+
 ### 23.06.16
 * Fix bug crash gc.
 
