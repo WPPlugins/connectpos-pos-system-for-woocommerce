@@ -1,4 +1,7 @@
 # Changelog
+### 23.06.28
+* Create API get user roles.
+
 ### 23.06.21
 * Export MyParcel from MSI.
 
