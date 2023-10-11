@@ -24,6 +24,7 @@ class Cpos_Customer {
      * @return void
      */
     public function __construct() {
+        add_filter( 'woocommerce_rest_customer_object_query', array( $this, 'cpp_customer_date_time_filter' ), 10, 2 );
         add_action( 'user_register', array( $this, 'cpc_init_session' ), 10);
         add_action( 'woocommerce_new_customer', array( $this, 'cpc_close_session' ), 10);
         add_action('rest_api_init', function () {
@@ -71,5 +72,38 @@ class Cpos_Customer {
             ];
         }
         return $roles;
+    }
+
+    /**
+     * @param array $args
+     * @param WP_REST_Request $request
+     *
+     * @return array
+     */
+    public function cpp_customer_date_time_filter( array $args, WP_REST_Request $request ) {
+        $modified_after  = $request->get_param( 'modified_after_gmt' );
+        $modified_before = $request->get_param( 'modified_before_gmt' );
+        $meta_key = $request->get_param( 'meta_key' );
+        $meta_value = $request->get_param( 'meta_value' );
+
+        if ( $modified_after ) {
+            $args['date_query'][0]['column'] = 'post_modified_gmt';
+            $args['date_query'][0]['after']  = $modified_after;
+        }
+
+        if ( $modified_before ) {
+            $args['date_query'][0]['column'] = 'post_modified_gmt';
+            $args['date_query'][0]['before'] = $modified_before;
+        }
+        
+        if ( $meta_key ) {
+            $args['meta_key'] = $meta_key;
+        }
+
+        if ( $meta_value ) {
+            $args['meta_value'] = $meta_value;
+        }
+
+        return $args;
     }
 }

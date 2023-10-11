@@ -1,4 +1,7 @@
 # Changelog
+### 23.10.11
+* Update filter customer via API.
+
 ### 23.06.28
 * Create API get user roles.
 
