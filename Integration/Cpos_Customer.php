@@ -24,7 +24,7 @@ class Cpos_Customer {
      * @return void
      */
     public function __construct() {
-        add_filter( 'woocommerce_rest_customer_object_query', array( $this, 'cpp_customer_date_time_filter' ), 10, 2 );
+        add_filter( 'woocommerce_rest_customer_query', array( $this, 'cpp_customer_date_time_filter' ), 10, 2 );
         add_action( 'user_register', array( $this, 'cpc_init_session' ), 10);
         add_action( 'woocommerce_new_customer', array( $this, 'cpc_close_session' ), 10);
         add_action('rest_api_init', function () {
@@ -87,13 +87,23 @@ class Cpos_Customer {
         $meta_value = $request->get_param( 'meta_value' );
 
         if ( $modified_after ) {
-            $args['date_query'][0]['column'] = 'post_modified_gmt';
-            $args['date_query'][0]['after']  = $modified_after;
+            $args['meta_key'] = 'last_update';
+            $args['meta_value'] = strval(strtotime( $modified_after ));
+            $args['meta_compare'] = '>=';
+            $args['number'] = null;
+            $args['paged'] = null;
+            $args['page'] = null;
+            return $args;
         }
 
         if ( $modified_before ) {
-            $args['date_query'][0]['column'] = 'post_modified_gmt';
-            $args['date_query'][0]['before'] = $modified_before;
+            $args['meta_key'] = 'last_update';
+            $args['meta_value'] = strval(strtotime( $modified_after ));
+            $args['meta_compare'] = '<=';
+            $args['number'] = null;
+            $args['paged'] = null;
+            $args['page'] = null;
+            return $args;
         }
         
         if ( $meta_key ) {
