@@ -34,8 +34,10 @@ class Cpos_GiftCard {
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'gift-card', [
                 'methods'             => WP_REST_SERVER::READABLE,
-                'callback'            => [ $this, 'cpgc_get_gift_card' ],
-                'permission_callback' => '__return_true',
+                'callback'            => array( $this, 'cpgc_get_gift_card' ),
+                'permission_callback' => function () {
+                    return wc_rest_check_manager_permissions( 'settings', 'read' );
+                },
             ] );
             new WC_REST_Authentication();
         } );
@@ -52,6 +54,14 @@ class Cpos_GiftCard {
                                 ->cpdb_table( 'woocommerce_gc_cards' )
                                 ->cpdb_where( 'code = %s', $data->get_param( 'code' ) )
                                 ->cpdb_first();
+
+        if ( intval( $data->get_param( 'id' ) ) ) {
+            $code_detail = $this->db->cpdb_clear()
+                                ->cpdb_select()
+                                ->cpdb_table( 'woocommerce_gc_cards' )
+                                ->cpdb_where( 'id = %d', intval($data->get_param( 'id' )) )
+                                ->cpdb_first();
+        }
 
         if ( ! $code_detail || empty( $code_detail ) ) {
             return [];

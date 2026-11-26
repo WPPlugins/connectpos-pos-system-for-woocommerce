@@ -40,15 +40,17 @@ class Cpos_OrderStatus {
         $this->db = $db;
 
         // list order status
-        add_filter( 'woocommerce_settings-' . self::SETTING_GROUP, [ $this, 'cpos_register_order_status_setting' ] );
+        add_filter( 'woocommerce_settings-' . self::SETTING_GROUP, array( $this, 'cpos_register_order_status_setting' ) );
 
         add_action( 'rest_api_init', function () {
             // create
             register_rest_route( 'wc/v3', 'settings/' . self::SETTING_GROUP, [
                 [
                     'methods'             => WP_REST_Server::CREATABLE,
-                    'callback'            => [ $this, 'cpos_create' ],
-                    'permission_callback' => '__return_true',
+                    'callback'            => array( $this, 'cpos_create' ),
+                    'permission_callback' => function () {
+                        return wc_rest_check_manager_permissions( 'settings', 'create' );
+                    },
                     'args'                => [
                         'name' => [ 'description' => __( 'Status name' ), 'required' => true, 'type' => 'string', ],
                         'slug' => [ 'description' => __( 'Status slug' ), 'required' => true, 'type' => 'string', ],
@@ -60,8 +62,10 @@ class Cpos_OrderStatus {
             register_rest_route( 'wc/v3', 'settings/' . self::SETTING_GROUP, [
                 [
                     'methods'             => WP_REST_Server::EDITABLE,
-                    'callback'            => [ $this, 'cpos_update' ],
-                    'permission_callback' => '__return_true',
+                    'callback'            => array( $this, 'cpos_update' ),
+                    'permission_callback' => function () {
+                        return wc_rest_check_manager_permissions( 'settings', 'edit' );
+                    },
                     'args'                => [
                         'name' => [ 'description' => __( 'Status name' ), 'required' => true, 'type' => 'string', ],
                         'slug' => [ 'description' => __( 'Status slug' ), 'required' => true, 'type' => 'string', ],
@@ -74,8 +78,10 @@ class Cpos_OrderStatus {
                 'args' => [ 'slug' => [ 'description' => __( 'Status slug' ), 'type' => 'string', ], ],
                 [
                     'methods'             => WP_REST_Server::DELETABLE,
-                    'callback'            => [ $this, 'cpos_delete' ],
-                    'permission_callback' => '__return_true',
+                    'callback'            => array( $this, 'cpos_delete' ),
+                    'permission_callback' => function () {
+                        return wc_rest_check_manager_permissions( 'settings', 'delete' );
+                    },
                     'args'                => [
                         'slug' => [ 'description' => __( 'Status slug' ), 'required' => true, 'type' => 'string', ],
                     ]

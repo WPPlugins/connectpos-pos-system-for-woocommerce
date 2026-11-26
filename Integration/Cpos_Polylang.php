@@ -37,8 +37,7 @@ class Cpos_Polylang {
                 'product',
                 'meta_data',
                 [
-                    'get_callback'    => [ $this, 'cppl_get_product_locale' ],
-                    'update_callback' => [ $this, 'update_locale_for_product' ],
+                    'get_callback'    => array( $this, 'cppl_get_product_locale' ),
                     'schema'          => [ 'type' => 'array' ]
                 ]
             );
@@ -52,7 +51,7 @@ class Cpos_Polylang {
      */
     public function cppl_get_product_locale( $object ) {
         if ( ! class_exists( 'Polylang_Woocommerce' ) ) {
-            return $object['meta_data'];
+            return isset($object['meta_data']) ? $object['meta_data'] : array();
         }
 
         $locale        = pll_default_language();

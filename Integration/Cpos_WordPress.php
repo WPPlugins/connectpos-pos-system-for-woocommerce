@@ -25,13 +25,15 @@ class Cpos_WordPress {
      */
     public function __construct() {
         // timezone setting
-        add_filter( 'woocommerce_settings-' . self::SETTING_GROUP, [ $this, 'cpwp_get_setting_timezone' ] );
+        add_filter( 'woocommerce_settings-' . self::SETTING_GROUP, array( $this, 'cpwp_get_setting_timezone' ) );
 
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'timezone', array(
                 'methods'             => WP_REST_SERVER::READABLE,
                 'callback'            => array( $this, 'cpwp_get_current_timezone' ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => function () {
+                    return wc_rest_check_manager_permissions( 'settings', 'read' );
+                },
             ) );
             new WC_REST_Authentication();
         } );

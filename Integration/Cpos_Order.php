@@ -10,6 +10,7 @@ namespace ConnectPOS\Integration;
 
 use ConnectPOS\ConnectPOS;
 use ConnectPOS\Helper\Cpos_Database;
+use WC_API_Exception;
 use WC_Meta_Data;
 use WC_Order_Item_Product;
 use WP_REST_Response;
@@ -19,6 +20,12 @@ use WC_REST_Authentication;
 use WP_HTTP_Response;
 use WP_Error;
 use WC_Order;
+use WC_Points_Rewards_Manager;
+use MyParcelNL\WooCommerce\includes\admin\OrderSettings;
+use WPO\WC\MyParcel\Compatibility\WC_Core as WCX;
+use MyParcelNL\WooCommerce\includes\admin\Messages;
+use WCMP_Export;
+use WPO_WCPDF;
 
 /**
  * Class Cpos_Order
@@ -29,6 +36,8 @@ class Cpos_Order {
     const VISIBLE_META_KEY = 'cpos';
 
     const TAX_RATE_ID_STEP = 1000000;
+
+    const WCPDF_ACCESS_KEY_OPTION = 'cpos_wcpdf_access_key';
 
     /**
      * @var Cpos_Database
@@ -66,43 +75,87 @@ class Cpos_Order {
         $this->db = $db;
 
         // handle conflict when refund with WooCommerce Advanced Dynamic Pricing Plugin
-        add_action( 'woocommerce_order_after_calculate_totals', [ $this, 'cpo_handle_conflict_refund' ], 9, 0 );
+        add_action( 'woocommerce_order_after_calculate_totals', array( $this, 'cpo_handle_conflict_refund' ), 9, 0 );
 
         // update order gift card, reward point meta data
-        add_action( 'woocommerce_update_order', [ $this, 'cpo_update_meta_after_create_order' ], 10, 1 );
+        add_action( 'woocommerce_update_order', array( $this, 'cpo_update_meta_after_create_order' ), 10, 1 );
 
         // order email with custom locale
-        add_action( 'woocommerce_order_status_changed', [ $this, 'cpo_calculate_order_total' ], 10, 1 );
+        add_action( 'woocommerce_order_status_changed', array( $this, 'cpo_calculate_order_total' ), 10, 1 );
 
-        add_action( 'woocommerce_new_order', [ $this, 'cpo_order_email_locale' ], 10, 1 );
+        add_action( 'woocommerce_new_order', array( $this, 'cpo_order_email_locale' ), 10, 1 );
 
         // order item cpos meta data
-        add_filter( 'woocommerce_hidden_order_itemmeta', [ $this, 'cpos_hide_hidden_cpos_meta_data' ], 20, 1 );
+        add_filter( 'woocommerce_hidden_order_itemmeta', array( $this, 'cpos_hide_hidden_cpos_meta_data' ), 20, 1 );
 
-        add_action( 'woocommerce_before_order_itemmeta', [ $this, 'cpo_get_hidden_cpos_meta_data' ], 10, 2 );
+        add_action( 'woocommerce_before_order_itemmeta', array( $this, 'cpo_get_hidden_cpos_meta_data' ), 10, 2 );
 
-        add_filter( 'woocommerce_order_item_display_meta_key', [ $this, 'cpo_display_cpos_meta_data' ], 20, 1 );
+        add_filter( 'woocommerce_order_item_display_meta_key', array( $this, 'cpo_display_cpos_meta_data' ), 20, 1 );
 
         // Recalculate custom tax rate and order tax config
-        add_filter( 'rest_request_before_callbacks', [ $this, 'cpo_set_custom_tax' ], 20, 3 );
+        add_filter( 'rest_request_before_callbacks', array( $this, 'cpo_set_custom_tax' ), 20, 3 );
 
-        add_filter( 'woocommerce_find_rates', [ $this, 'cpo_replace_tax_rate' ], 20, 1 );
+        add_filter( 'woocommerce_find_rates', array( $this, 'cpo_replace_tax_rate' ), 20, 1 );
 
-        add_action( 'woocommerce_before_order_object_save', [ $this, 'cpo_update_custom_tax_data' ], 10, 1 );
+        add_action( 'woocommerce_before_order_object_save', array( $this, 'cpo_update_custom_tax_data' ), 10, 1 );
 
-        add_action( 'woocommerce_order_before_calculate_totals', [ $this, 'cpo_set_order_tax_config' ], 10, 2 );
+        add_action( 'woocommerce_order_before_calculate_totals', array( $this, 'cpo_set_order_tax_config' ), 10, 2 );
 
-        add_filter( 'woocommerce_prices_include_tax', [ $this, 'cpo_set_order_item_tax_config' ], 20, 1 );
+        add_filter( 'woocommerce_prices_include_tax', array( $this, 'cpo_set_order_item_tax_config' ), 20, 1 );
+
+        // Skip tax for non-taxable order items (POS-supplied "cpos_tax_class" meta = "zero-rate")
+        add_action( 'woocommerce_order_item_after_calculate_taxes', array( $this, 'cpo_skip_tax_for_non_taxable_item' ), 20, 2 );
+
+        add_filter( 'woocommerce_rest_prepare_shop_order_refund_object', array( $this, 'cpo_prepare_refund_response' ), 20, 3 );
+
+        // Coupon list fields must stay JSON arrays (ConnectPOS fails to read the coupon otherwise)
+        add_filter( 'woocommerce_rest_prepare_shop_coupon_object', array( $this, 'cpo_prepare_coupon_response' ), 20, 1 );
 
         // List order refunds endpoint
         add_action( 'rest_api_init', function () {
             register_rest_route( 'wc/v3', 'order-refunds', [
                 'methods'             => WP_REST_SERVER::READABLE,
-                'callback'            => [ $this, 'cpo_get_order_refunds' ],
-                'permission_callback' => '__return_true',
+                'callback'            => array( $this, 'cpo_get_order_refunds' ),
+                'permission_callback' => function () {
+                    return wc_rest_check_post_permissions( 'shop_order', 'read' );
+                },
             ] );
             new WC_REST_Authentication();
         } );
+
+        // Payment status column
+        add_action( 'wp_loaded', array( $this, 'custom_columns' ), 20 );
+        add_action( 'woocommerce_admin_order_totals_after_total', array( $this, 'cpo_adjust_paid_amount' ), 20 );
+        add_action( 'woocommerce_rest_insert_shop_order_object', array( $this, 'cpo_update_suborders' ), 10, 3 );
+
+        // Display payment_method_title (e.g. "Card Hello") instead of payment_method (e.g. "card")
+        // on the admin order edit screen for POS-created orders whose payment method is not a registered WC gateway.
+        add_action( 'add_meta_boxes_shop_order', array( $this, 'cpo_register_synthetic_payment_gateway' ), 1, 1 );
+        add_action( 'add_meta_boxes_woocommerce_page_wc-orders', array( $this, 'cpo_register_synthetic_payment_gateway' ), 1, 1 );
+
+        // Packing slip & Shipping label
+        // if ( class_exists( 'WCMP_Export' ) ) {
+        add_action('rest_api_init', function () {
+            register_rest_route('wc/v3', 'myparcel-export', [
+                'methods'             => WP_REST_SERVER::CREATABLE,
+                'callback'            => array($this, 'cpo_myparcel_export'),
+                'permission_callback' => function ( WP_REST_Request $request ) {
+                    $body     = json_decode( $request->get_body(), true );
+                    $order_id = is_array( $body ) && isset( $body['order_id'] ) ? absint( $body['order_id'] ) : 0;
+                    return $order_id > 0 && wc_rest_check_post_permissions( 'shop_order', 'edit', $order_id );
+                },
+            ]);
+            new WC_REST_Authentication();
+        });
+        add_filter('wpo_wcpdf_guest_access_enabled', array($this, 'cpo_allow_guest_and_private_for_wcpdf'), 20, 2);
+        add_filter('wpo_wcpdf_check_privs', array($this, 'cpo_allow_guest_and_private_for_wcpdf'), 20, 2);
+        add_filter('wc_myparcel_check_privs', array($this, 'cpo_allow_guest_and_private_for_myparcel'), 20, 2);
+        // }
+
+        // item decimal qty
+        add_filter('rest_request_before_callbacks', array( $this, 'cpo_convert_float_quantity_to_price' ), 12, 3);
+        add_filter('woocommerce_order_item_get_quantity', array( $this, 'cpos_override_display_quantity' ), 10, 2);
+        add_filter('woocommerce_order_item_quantity_html', array($this, 'cpos_override_refund_qty_html'), 10, 2);
     }
 
     /**
@@ -129,11 +182,38 @@ class Cpos_Order {
      */
     public function cpo_set_order_tax_config($and_taxes, $order)
     {
+        $this->current_order = $order;
+
+        if ($this->is_tax_exempt_order($order)) {
+            $order->set_prices_include_tax(false);
+            return;
+        }
+
         if (empty($this->order_tax_config)) {
             return;
         }
 
         $order->set_prices_include_tax((bool) $this->order_tax_config);
+    }
+
+    /**
+     * Skip tax calculation for a non-taxable order item.
+     *
+     * The tax class is read from the POS-supplied item meta ("cpos_tax_class")
+     *
+     * @param \WC_Order_Item $item
+     * @param array          $calculate_tax_for
+     */
+    public function cpo_skip_tax_for_non_taxable_item( $item, $calculate_tax_for ) {
+        if ( ! is_callable( array( $item, 'get_meta' ) ) || ! is_callable( array( $item, 'set_taxes' ) ) ) {
+            return;
+        }
+
+        $tax_class = $item->get_meta( 'cpos_tax_class' );
+
+        if ( 'zero-rate' === $tax_class ) {
+            $item->set_taxes( false );
+        }
     }
 
     /**
@@ -205,7 +285,9 @@ class Cpos_Order {
      * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed
      */
     public function cpo_set_custom_tax( $response, $handler, $request ) {
-        if ( $request->get_route() !== '/wc/v3/orders' ) {
+        $route = $request->get_route();
+        $basePath = "/wc/v3/orders";
+        if ( strpos($route, $basePath) !== 0 ) {
             return $response;
         }
 
@@ -237,23 +319,42 @@ class Cpos_Order {
      * @return array
      */
     public function cpo_replace_tax_rate( $matched_tax_rates ) {
+        if (!empty($this->current_order) && $this->is_tax_exempt_order($this->current_order)) {
+            return [];
+        }
+
         if ( empty( $this->custom_taxes ) ) {
             return $matched_tax_rates;
         }
 
         $replaced_rate = [];
-        foreach ( $this->custom_taxes as $rate_id => $tax ) {
-            $data = [
-                'rate'     => isset( $tax['rate_percent'] ) ? (float) $tax['rate_percent'] : 0,
-                'label'    => isset( $tax['label'] ) ? $tax['label'] : 'Custom Tax',
-                'shipping' => 'no',
-                'compound' => 'no',
-            ];
 
-            if ( isset( $tax['compound'] ) && (bool) $tax['compound'] ) {
-                $data['compound'] = 'yes';
+        foreach ( $matched_tax_rates as $rate_id => $tax ) {
+            $data = [];
+            foreach ( $this->custom_taxes as $_ => $custom_tax ) {
+                $found_custom_tax = isset($custom_tax['rate_percent']) && (float) $custom_tax['rate_percent'] == (float) $tax['rate'];
+                if ($found_custom_tax) {
+                    $data = [
+                        'rate'     => isset( $custom_tax['rate_percent'] ) ? (float) $custom_tax['rate_percent'] : 0,
+                        'amount'     => isset( $custom_tax['rate_percent'] ) ? (float) $custom_tax['rate_percent'] : 0,
+                        'label'    => isset( $custom_tax['label'] ) ? $custom_tax['label'] : 'Custom Tax',
+                        'shipping' => 'no',
+                        'compound' => 'no',
+                    ];
+    
+                    if ( isset( $custom_tax['compound'] ) && (bool) $custom_tax['compound'] ) {
+                        $data['compound'] = 'yes';
+                    }
+                    break;
+                }
+
+                $data = [
+                    'rate'     => 0,
+                    'label'    => isset( $tax['label'] ) ? $tax['label'] : 'Custom Tax',
+                    'shipping' => 'no',
+                    'compound' => 'no',
+                ];
             }
-
             $replaced_rate[ $rate_id ] = $data;
         }
 
@@ -266,6 +367,7 @@ class Cpos_Order {
      * @param WC_Order $order
      */
     public function cpo_update_custom_tax_data( $order ) {
+        $source = $order->get_meta('Source');
         if ( empty( $this->custom_taxes ) || empty( $order->get_items( 'tax' ) ) ) {
             return;
         }
@@ -278,11 +380,21 @@ class Cpos_Order {
             }
 
             $custom_tax = $this->custom_taxes[ (int) $tax_data['rate_id'] ];
-            $tax->set_props( [
-                'label'        => $custom_tax['label'],
-                'rate_code'    => $custom_tax['rate_code'],
-                'rate_percent' => $custom_tax['rate_percent'],
-            ] );
+            if (($source == 'in_store' || $source == 'In Store') &&
+                isset($custom_tax['rate_percent']) &&
+                intval($custom_tax['rate_percent'], 0) == intval($tax_data['rate'], 0) &&
+                $custom_tax['label'] == $tax_data['label']
+            ) {
+                $tax->set_props([
+                    'label'        => $custom_tax['label'],
+                    'rate_code'    => $custom_tax['rate_code'],
+                    'rate_percent' => $custom_tax['rate_percent'],
+                ]);
+            } else {
+                $tax->set_props([
+                    'rate_percent' => 0,
+                ]);
+            }
 
             $order->remove_item( $tax->get_id() );
             $order->add_item( $tax );
@@ -304,11 +416,11 @@ class Cpos_Order {
      * @return void
      */
     public function cpo_update_meta_after_create_order( $order_id ) {
-        if ( ! class_exists( 'WC_Customer' ) || ! class_exists( 'WC_Points_Rewards_Manager' ) ) {
+        if ( ! class_exists( 'WC_Customer' ) || ! class_exists( 'WC_Gift_Cards' ) ) {
             return;
         }
 
-        remove_action( 'woocommerce_update_order', [ $this, 'cpo_update_meta_after_create_order' ], 10 );
+        remove_action( 'woocommerce_update_order', array( $this, 'cpo_update_meta_after_create_order' ), 10 );
 
         $post_meta_table = $this->db->cpdb_get_db()->postmeta;
         $gc_code         = $this->db->cpdb_clear()
@@ -332,7 +444,7 @@ class Cpos_Order {
                                 ->cpdb_where( 'post_id = %d', $order_id )
                                 ->cpdb_first();
 
-        if ( $gc_code->meta_value === '' || $gc_redeem->meta_value === '' ) {
+        if ( ! $gc_code || ! $gc_redeem || $gc_code->meta_value === '' || $gc_redeem->meta_value === '' ) {
             return;
         }
 
@@ -342,11 +454,15 @@ class Cpos_Order {
                               ->cpdb_where( 'code = %s', $gc_code->meta_value )
                               ->cpdb_first();
 
+        if ( ! $gc_detail ) {
+            return;
+        }
+
         $order         = wc_get_order( $order_id );
         $customerID    = $order->get_customer_id();
         $customerEmail = (string) $order->get_billing_email();
 
-        if ( ! $old_gc_code || ( $old_gc_code->meta_value !== $gc_code->meta_value ) ) {
+        if ( ( ! $old_gc_code || ( $old_gc_code->meta_value !== $gc_code->meta_value ) ) && ! is_null($gc_code) && ! is_null($gc_code->meta_value) ) {
             $this->db->cpdb_clear()
                      ->cpdb_table( 'wp_woocommerce_gc_activity' )
                      ->cpdb_insert( [
@@ -433,8 +549,8 @@ class Cpos_Order {
 
             if ( $locale_lang === $locale_value ) {
                 $this->order_locale = $elem;
-                add_filter( 'plugin_locale', [ $this, 'cpo_plugin_locale' ], 100 );
-                add_filter( 'locale', [ $this, 'cpo_plugin_locale' ], 100 );
+                add_filter( 'plugin_locale', array( $this, 'cpo_plugin_locale' ), 100 );
+                add_filter( 'locale', array( $this, 'cpo_plugin_locale' ), 100 );
             }
         }
         $this->db->cpdb_clear()
@@ -457,7 +573,7 @@ class Cpos_Order {
      * @param $order_id
      */
     public function cpo_calculate_order_total( $order_id ) {
-        if ( ! class_exists( 'WC_Customer' ) || ! class_exists( 'WC_Points_Rewards_Manager' ) ) {
+        if ( ! is_plugin_active('woocommerce-points-and-rewards/woocommerce-points-and-rewards.php') ) {
             return;
         }
 
@@ -674,5 +790,520 @@ class Cpos_Order {
             'line_items' => $line_items
         ];
 
+    }
+
+	public function custom_columns() {
+		add_filter( 'manage_edit-shop_order_columns', array( $this, 'add_order_column' ), PHP_INT_MAX );
+		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'order_column' ), 10, 2 );
+		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'source_column' ), 10, 2 );
+		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'paid_amount_column' ), 10, 2 );
+	}
+
+	/**
+	 * Inject a synthetic WC_Payment_Gateway whose id matches the order's payment_method
+	 * and whose title is the order's payment_method_title, so the admin order detail
+	 * screen renders "Payment via {title}" instead of the raw method slug.
+	 *
+	 * Only runs for orders whose payment_method is not already a registered WC gateway,
+	 * which is the case for POS-originated payment methods.
+	 *
+	 * @param \WP_Post|\WC_Order $post_or_order Legacy storage passes WP_Post; HPOS passes WC_Order.
+	 */
+	public function cpo_register_synthetic_payment_gateway( $post_or_order ) {
+		if ( $post_or_order instanceof WC_Order ) {
+			$order = $post_or_order;
+		} elseif ( is_object( $post_or_order ) && isset( $post_or_order->ID ) ) {
+			$order = wc_get_order( $post_or_order->ID );
+		} else {
+			return;
+		}
+
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		$payment_method = $order->get_payment_method();
+		$payment_method_title = $order->get_payment_method_title();
+
+		if ( empty( $payment_method ) || empty( $payment_method_title ) ) {
+			return;
+		}
+
+		$wc_payment_gateways = WC()->payment_gateways();
+		if ( ! $wc_payment_gateways ) {
+			return;
+		}
+
+		$registered = $wc_payment_gateways->payment_gateways();
+		if ( isset( $registered[ $payment_method ] ) ) {
+			return;
+		}
+
+		$synthetic = new class( $payment_method, $payment_method_title ) extends \WC_Payment_Gateway {
+			public function __construct( $id, $title ) {
+				$this->id           = $id;
+				$this->method_title = $title;
+				$this->title        = $title;
+			}
+		};
+
+		$wc_payment_gateways->payment_gateways[] = $synthetic;
+	}
+
+    /**
+	 * Adds the payment status column in the orders list table.
+	 *
+	 * @since 0.1
+	 *
+	 * @param array $columns List of table columns.
+	 * @return array modified list of columns.
+	 */
+	public function add_order_column( $columns ) {
+        $columns['cpos_order_from'] = 'Order from';
+        $columns['cpos_payment_status'] = 'Payment status';
+        $columns['cpos_paid_amount'] = 'Paid amount';
+
+		return $columns;
+	}
+
+	/**
+	 * Fills the payment status column of each order.
+	 *
+	 * @since 0.1
+	 *
+	 * @param string $column  Column name.
+	 * @param int    $post_id Order ID.
+	 */
+	public function order_column( $column, $post_id ) {
+        $order = wc_get_order( $post_id );
+        $source = $order->get_meta('Source');
+        
+		if ( 'cpos_payment_status' == $column ) {
+            if ($source != 'in_store' && $source != 'In Store') {
+                $is_paid = !is_null($order->get_date_paid());
+                echo '<span style="text-transform: capitalize">' . ( $is_paid ? 'Paid' : 'Unpaid' ) . '</span>';
+                return;
+            }
+
+			echo '<span style="text-transform: capitalize">' . join(' ', explode('_', $order->get_meta('_cpos_payment_status'))) . '</span>';
+		}
+
+	}
+
+	/**
+	 * Fills the order from column of each order.
+	 *
+	 * @since 0.1
+	 *
+	 * @param string $column  Column name.
+	 * @param int    $post_id Order ID.
+	 */
+	public function source_column( $column, $post_id ) {
+        $order = wc_get_order( $post_id );
+        $source = $order->get_meta('Source');
+        
+		if ( 'cpos_order_from' == $column ) {
+            if ($source == 'in_store' || $source == 'In Store') {
+                echo '<span style="text-transform: capitalize">' . 'In Store' . '</span>';
+                return;
+            }
+			echo '<span style="text-transform: capitalize">' . 'Ecommerce' . '</span>';
+		}
+	}
+
+    private function get_meta_payment(WC_Meta_Data $meta_data)
+    {
+        return str_contains($meta_data->get_data()['key'], 'Payment: ');
+    }
+
+    private function reduce_payment_amount($prev, $current_meta)
+    {
+        return $prev + floatval($current_meta->get_data()['value']);
+    }
+
+	/**
+	 * Fills the order from column of each order.
+	 *
+	 * @since 0.1
+	 *
+	 * @param string $column  Column name.
+	 * @param int    $post_id Order ID.
+	 */
+	public function paid_amount_column( $column, $post_id ) {
+        $order = wc_get_order( $post_id );
+        $source = $order->get_meta('Source');
+        $meta_data = $order->get_meta_data();
+        $meta_payments = array_filter($meta_data, [$this, 'get_meta_payment']);
+        $has_date_paid = !is_null($order->get_date_paid());
+
+        if ($source == 'in_store' || $source == 'In Store') {
+            $total = array_reduce($meta_payments, [$this, 'reduce_payment_amount'], 0);
+            if ($total > $order->get_total())
+            {
+                $total = $order->get_total();
+            }
+
+            $total_paid = wc_price($total);
+        } else {
+            if ($has_date_paid) {
+                $total_paid = wc_price(floatval($order->get_total()));
+            } else {
+                $total_paid = wc_price(0);
+            }
+        }
+		if ( 'cpos_paid_amount' == $column ) {
+			echo '<span style="text-transform: capitalize">' . $total_paid . '</span>';
+		}
+	}
+
+    function getElementByClass(&$parentNode, $tagName, $className, $offset = 0) {
+        $response = false;
+    
+        $childNodeList = $parentNode->getElementsByTagName($tagName);
+        $tagCount = 0;
+        for ($i = 0; $i < $childNodeList->length; $i++) {
+            $temp = $childNodeList->item($i);
+            if (stripos($temp->getAttribute('class'), $className) !== false) {
+                if ($tagCount == $offset) {
+                    $response = $temp;
+                    break;
+                }
+    
+                $tagCount++;
+            }
+    
+        }
+    
+        return $response;
+    }
+
+	/**
+	 * Create hooks handle displayed order paid amount.
+	 */
+	public function cpo_adjust_paid_amount( $order_id ) {
+        $order        = wc_get_order( $order_id );
+        $source = $order->get_meta('Source');
+        $meta_data = $order->get_meta_data();
+        $meta_payments = array_filter($meta_data, [$this, 'get_meta_payment']);
+        $has_date_paid = !is_null($order->get_date_paid());
+        $total = 0;
+        if ($source == 'in_store' || $source == 'In Store') {
+            $total = array_reduce($meta_payments, [$this, 'reduce_payment_amount'], 0);
+            if ($total > $order->get_total())
+            {
+                $total = $order->get_total();
+            }
+
+            $total_paid = wc_price($total, array( 'currency' => $order->get_currency()));
+        } else {
+            if ($has_date_paid) {
+                $total_paid = wc_price(floatval($order->get_total()), array( 'currency' => $order->get_currency()));
+                $total = floatval($order->get_total());
+            } else {
+                $total_paid = wc_price(0, array( 'currency' => $order->get_currency()));
+            }
+        }
+
+        $remain = floatval($total) - floatval($order->get_total());
+        $isShowRemainSection = $remain <= 0 ? 1 : 0;
+
+        $script = "<div><script>let intervalId;intervalId=setInterval(function(){let t=document.getElementsByClassName(\"wc-order-totals\"),e;t&&t.length;for(let r=0;r<t.length;r++){let o=t[r];if(o.innerHTML.includes(\"". translate( 'Paid', 'woocommerce' ) ."\")){e=o;break}}if(!e){clearInterval(intervalId);return}let l=e.querySelector(\"td.total\");if(l){if(l.innerHTML='". $total_paid ."',1 === ". $isShowRemainSection ."){let d=document.createElement(\"table\");d.className=\"wc-order-totals\",d.style=\"border-top: 1px solid #999; margin-top:12px; padding-top:12px\",d.innerHTML=`<tbody><tr><td class=\"label\" style=\"color: #d93025\">Remain:</td><td width=\"1%\"></td><td class=\"total\" style=\"color: #d93025\">". wc_price(abs($remain), array( 'currency' => $order->get_currency())) ."</td></tr></tbody>`;let n=document.querySelector(\"div#woocommerce-order-items .wc-order-data-row.wc-order-totals-items\");n&&n.appendChild(d)}clearInterval(intervalId)}},100);</script></div>";
+        echo $script;
+	}
+
+	/**
+	 * Update suborder of MVX plugin.
+	 */
+	public function cpo_update_suborders( $order, $request, $creating ) {
+        if ( ! class_exists( 'MVX_Admin' ) || $creating ) {
+            return;
+        }
+
+        $suborder = wc_get_order( $order->get_id() + 1 );
+        if ( ! $suborder ) {
+            return;
+        }
+
+        $id = $order->get_id() + 1;
+        $data  = apply_filters( 'woocommerce_api_edit_order_data', $order, $id, $this );
+
+        $suborder->set_status( $order->get_status() );
+        $order_meta = $suborder->get_meta();
+        $suborder->save();
+
+        foreach ( $order_meta as $meta_key => $meta_value ) {
+			if ( is_string( $meta_key ) && ! is_protected_meta( $meta_key ) && is_scalar( $meta_value ) ) {
+				update_post_meta( $id, $meta_key, $meta_value );
+			}
+		}
+
+        wc_update_order( $order_args );
+	}
+
+    public function cpo_allow_guest_and_private_for_wcpdf( $value )
+    {
+        if ( !isset( $_REQUEST['action'] ) ) {
+            return $value;
+        }
+
+        if ( !isset( $_REQUEST['document_type'] ) ) {
+            return $value;
+        }
+
+        if ($_REQUEST['action'] == 'generate_wpo_wcpdf' && $_REQUEST['document_type'] == 'packing-slip') {
+            $access_key = (string) get_option( self::WCPDF_ACCESS_KEY_OPTION, '' );
+            if ( $access_key !== '' && isset( $_REQUEST['access_key'] ) && is_string( $_REQUEST['access_key'] ) && hash_equals( $access_key, wp_unslash( $_REQUEST['access_key'] ) ) ) {
+                return true;
+            }
+        }
+
+        return $value;
+    }
+
+    public function cpo_allow_guest_and_private_for_myparcel( $value )
+    {
+        if ( !isset( $_SERVER['action'] ) ) {
+            return $value;
+        }
+
+        if ( !isset( $_SERVER['request'] ) ) {
+            return $value;
+        }
+
+        if ( $_SERVER['action'] == 'wcmp_export' && $_SERVER['request'] == 'get_labels' ) {
+			if ( ! $value ) {
+	            return true;
+			}
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param WP_REST_Request $data
+     *
+     * @return mixed
+     */
+    public function cpo_myparcel_export(WP_REST_Request $data)
+    {
+        $body = $data->get_body();
+        $jsonBody = json_decode($body, true);
+        $order_id = $jsonBody['order_id'];
+
+        if ( ! $order_id ) {
+            return json_decode('{}');
+        }
+
+        $wcmp_export = new WCMP_Export();
+        $wcmp_export->exportByOrderId($order_id);
+
+        return json_decode('{}');
+    }
+
+    /**
+     * Re-index coupon list fields.
+     *
+     * WooCommerce array_filter()s these lists, so an empty entry (for example an empty
+     * `_used_by` row) leaves a gap in the keys and json_encode() returns an object instead
+     * of an array.
+     *
+     * @param \WP_REST_Response $response
+     *
+     * @return \WP_REST_Response
+     */
+    public function cpo_prepare_coupon_response( $response ) {
+        if ( ! is_array( $response->data ) ) {
+            return $response;
+        }
+
+        $list_fields = array( 'used_by', 'email_restrictions', 'product_ids', 'excluded_product_ids', 'product_categories', 'excluded_product_categories' );
+        foreach ( $list_fields as $field ) {
+            if ( isset( $response->data[ $field ] ) && is_array( $response->data[ $field ] ) ) {
+                $response->data[ $field ] = array_values( $response->data[ $field ] );
+            }
+        }
+
+        return $response;
+    }
+
+    /**
+	 * Prepare refund response.
+	 *
+	 */
+	public function cpo_prepare_refund_response( $response, $object, $request ) {
+        $order_id = $request['order_id'];
+        if ( $response->data === null ) {
+            return $response;
+        }
+
+        if ( ! empty( $response->data['date_modified_gmt'] ) ) {
+            $response->data['date_modified'] = $response->data['date_modified_gmt'];
+        }
+
+        if ( ! empty( $response->data['date_created_gmt'] ) ) {
+            $response->data['date_created'] = $response->data['date_created_gmt'];
+        }
+
+        if ( ! empty( $response->data['date_completed_gmt'] ) ) {
+            $response->data['date_completed'] = $response->data['date_completed_gmt'];
+        }
+
+        if ( ! empty( $response->data['date_paid_gmt'] ) ) {
+            $response->data['date_paid'] = $response->data['date_paid_gmt'];
+        }
+
+        $line_items = [];
+        $order  = wc_get_order( $order_id );
+        $refund = wc_get_order( $response->data['id'] );
+        // Add line items
+        foreach ( $refund->get_items() as $item_id => $item ) {
+            $product = $item->get_product();
+
+            // line item meta data
+            $hide_prefix = ( isset( $filter['all_item_meta'] ) && $filter['all_item_meta'] === 'true' ) ? null : '_';
+            $item_meta   = $item->get_formatted_meta_data( $hide_prefix );
+            foreach ( $item_meta as $key => $values ) {
+                $item_meta[ $key ]->label = $values->display_key;
+                unset( $item_meta[ $key ]->display_key, $item_meta[ $key ]->display_value );
+            }
+
+            $refund_item_meta_data = $this->db->cpdb_clear()
+                                              ->cpdb_select()
+                                              ->cpdb_table( 'woocommerce_order_itemmeta' )
+                                              ->cpdb_where( 'meta_key = %s', '_refunded_item_id' )
+                                              ->cpdb_where( 'order_item_id = %d', $item_id )
+                                              ->cpdb_first();
+            $meta                  = [];
+            if ( $refund_item_meta_data ) {
+                $meta = [
+                    'id'            => (int) $refund_item_meta_data->meta_id,
+                    'key'           => $refund_item_meta_data->meta_key,
+                    'value'         => $refund_item_meta_data->meta_value,
+                    'display_key'   => $refund_item_meta_data->meta_key,
+                    'display_value' => $refund_item_meta_data->meta_value
+                ];
+            }
+
+            $itemDetail = $order->get_item((int) $item->get_meta( '_refunded_item_id' ));
+            $real_qty = $item->get_meta( '_cpos_decimal_quantity', true );
+            $line_items[] = [
+                'id'               => $item_id,
+                'subtotal'         => wc_format_decimal( $order->get_line_subtotal( $item ), 2 ),
+                'subtotal_tax'     => wc_format_decimal( $item->get_subtotal_tax(), 2 ),
+                'total'            => wc_format_decimal( $order->get_line_total( $item ), 2 ),
+                'total_tax'        => wc_format_decimal( $order->get_line_tax( $item ), 2 ),
+                'price'            => wc_format_decimal( $order->get_item_total( $item ), 2 ),
+                'quantity'         => $real_qty !== '' ? (float) $real_qty : $item->get_quantity(),
+                'tax_class'        => $item->get_tax_class(),
+                'name'             => $item->get_name(),
+                'product_id'       => $item->get_variation_id() ?: $item->get_product_id(),
+                'sku'              => is_object( $product ) ? $product->get_sku() : null,
+                'meta_data'        => [ $meta ],
+                'refunded_item_id' => (int) $item->get_meta( '_refunded_item_id' ),
+                'restock_quantity' => (int) $itemDetail->get_meta( '_restock_refunded_items' ),
+            ];
+        }
+
+        $response->data['line_items'] = $line_items;
+
+        return $response;
+	}
+
+    /**
+     * Convert float quantity to Woo-compatible payload
+     * quantity must be integer, real quantity saved in meta
+     */
+    public function cpo_convert_float_quantity_to_price( $response, $handler, $request ) {
+        $route = $request->get_route();
+
+        if ( strpos( $route, '/wc/v3/orders' ) !== 0 ) {
+            return $response;
+        }
+
+        if ( $request->get_param( 'created_via' ) !== ConnectPOS::PLUGIN_CODE ) {
+            return $response;
+        }
+
+        $line_items = $request->get_param( 'line_items' );
+
+        if ( ! is_array( $line_items ) ) {
+            return $response;
+        }
+
+        foreach ( $line_items as $index => $item ) {
+            if ( ! isset( $item['quantity'] ) ) {
+                continue;
+            }
+
+            $qty = (float) $item['quantity'];
+            $line_items[ $index ]['quantity'] = (int) $qty;
+
+            // Only process float quantity
+            if ( floor( $qty ) != $qty ) {
+                // Store real quantity in meta
+                $line_items[ $index ]['meta_data'][] = [
+                    'key'   => '_cpos_decimal_quantity',
+                    'value' => (string) $qty,
+                ];
+
+                // Optional: mark as weight/decimal product
+                $line_items[ $index ]['meta_data'][] = [
+                    'key'   => '_cpos_is_decimal_quantity',
+                    'value' => 'yes',
+                ];
+            }
+        }
+
+        $request->set_param( 'line_items', $line_items );
+
+        return $response;
+    }
+
+    /**
+     * Display real quantity instead of Woo quantity
+     */
+    public function cpos_override_display_quantity( $quantity, $item ) {
+        $real_qty = $item->get_meta( '_cpos_decimal_quantity', true );
+
+        if ( $real_qty !== '' && is_numeric( $real_qty ) ) {
+            return (float) $real_qty;
+        }
+
+        return $quantity;
+    }
+
+    /**
+     * @param $qty_html
+     * @param $item
+     * @return mixed|string
+     */
+    public function cpos_override_refund_qty_html($qty_html, $item) {
+
+        $decimal_qty = $item->get_meta('_cpos_decimal_refund_quantity');
+
+        if ($decimal_qty === '') {
+            return $qty_html;
+        }
+
+        if ($item->get_type() === 'line_item_refund') {
+            return '&times; -' . rtrim(rtrim($decimal_qty, '0'), '.');
+        }
+
+        return '&times; ' . rtrim(rtrim($decimal_qty, '0'), '.');
+    }
+
+    /**
+     * Check order has taxExampt Flag
+     * @param $order
+     * @return bool
+     */
+    private function is_tax_exempt_order($order) {
+        if (! $order instanceof WC_Order) {
+            return false;
+        }
+
+        $flag = $order->get_meta('_cpos_tax_exempt');
+
+        return $flag === 'true' || $flag === true || $flag === 1 || $flag === '1';
     }
 }

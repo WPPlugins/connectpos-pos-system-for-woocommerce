@@ -1,0 +1,5 @@
+/.git
+/.github
+/CHANGELOG.md
+*.md
+!readme.txt

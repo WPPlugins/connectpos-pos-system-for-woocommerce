@@ -1,10 +1,10 @@
-=== ConnectPOS for fashion stores | Point of Sale for WooCommerce ===
+=== ConnectPOS | Point of Sale for WooCommerce ===
 Contributors: nssoldier, connectretail
 Tags: pos plugin, pos for woocommerce, woocommerce pos, point of sale, fashion pos
 Requires at least: 5.4.0
-Tested up to: 6.0
+Tested up to: 6.7.2
 Requires PHP: 7.0
-Stable tag: 22.10.18.1
+Stable tag: 26.11.26
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,8 +64,139 @@ We support 50+ integrations, covering a wide range of systems such as payment ga
 6. Multiple integrated payment methods for retailers when using ConnectPOS POS integration
 
 == Changelog ==
-= 22.10.18.1 =
-* Update WooCommerce products integration.
+
+= 26.11.20 =
+* Fix POS low stock alerts for variable products. The product list response now returns each variation's low stock threshold (low_stock_amount, null when no threshold is set).
+
+= 26.11.11.1 =
+* Fix ConnectPOS failing to apply some WooCommerce coupons. When a coupon list (used by, email restrictions, product or category restrictions) held an empty or duplicate entry, WooCommerce returned it as a JSON object instead of an array; the plugin now always returns these coupon lists as arrays.
+
+= 26.11.11 =
+* Reduce PHP memory and run time when WooCommerce starts or ends scheduled sales. The plugin no longer re-saves every product in the sale after WooCommerce has updated it; WooCommerce already records the change, so ConnectPOS still picks up the new prices.
+
+= 26.11.10 =
+* Fix PHP warning "Attempt to read property 'meta_value' on null" in `Cpos_Order.php` logged every time an order without a gift card is saved. The gift card check now stops early when the order has no gift card data, or when its gift card code no longer exists.
+
+= 26.11.03 =
+* Security: the REST routes added by the plugin (roles, timezone, order refunds, gift card, reward points, order statuses and MyParcel export) now require an authenticated WooCommerce REST API user with the matching WooCommerce permission. Requests without valid credentials are rejected with 401.
+* Security: guest access to packing slips (PDF Invoices & Packing Slips) now requires the access key stored in the `cpos_wcpdf_access_key` option. Without the option, guest access stays disabled.
+* Fix product sync for stores with many product variations failing with a PHP out-of-memory error. When ConnectPOS requests the product list, the plugin now frees cached product variation data after each product.
+
+= 26.10.09 =
+* Allow ConnectPOS to request only the product variation meta data it uses (barcodes and show/hide flag) in the product list response, reducing the response size for products with many variations. Other requests still receive the full meta data.
+
+= 26.07.31 =
+* Show the Advanced Custom Fields dropdowns attached to the order screen on the ConnectPOS checkout screen, so the cashier can record customer information such as nationality or purchase reason on the order.
+
+= 26.07.28 =
+* Fix incorrect tax on storefront orders shipped outside the store base location. WooCommerce location-based price and tax handling is no longer disabled for the whole site, only for WooCommerce REST API requests.
+* Fix custom tax rates sent by ConnectPOS being ignored when creating or updating an order, causing WooCommerce to recalculate tax with its own rates.
+
+= 26.07.11 =
+* Optimize Cost of Goods Sold (COGS) queries for product variations to reduce database load and improve performance.
+
+= 26.04.23 =
+* Allow creating order items with a tax-exempt flag.
+
+= 26.04.07 =
+* Allow creating order items with decimal quantities.
+* Add COGS support to product variations API response.
+
+= 25.02.28 =
+* Fix bug tax rate when update order.
+
+= 25.02.21 =
+* Fix bug tax rate.
+
+= 24.04.04 =
+* Fix bug PHP Notice: Undefined index: meta_data.
+
+= 24.04.04 =
+* Add API get giftcard by id.
+
+= 24.02.24 =
+* Fix bug filter customer by datetime.
+
+= 24.02.07 =
+* Fix warning errors.
+
+= 24.02.05 =
+* Fix warning errors.
+
+= 24.01.30 =
+* Fix bug cannot checkout online order.
+
+= 24.01.26 =
+* Implement update customer note.
+
+= 24.01.12 =
+* Add restock_quantity field to refund object.
+
+= 23.11.29.1 =
+* Create API edit reward points.
+
+= 23.11.29 =
+* Create API edit reward points.
+
+= 23.11.23 =
+* Update require plugins condition.
+
+= 23.10.12 =
+* Update filter customer via API.
+
+= 23.10.11 =
+* Update filter customer via API.
+
+= 23.06.28 =
+* Create API get user roles.
+
+= 23.06.21 =
+* Export MyParcel from MSI.
+
+= 23.06.16 =
+* Fix bug crash gc.
+
+= 23.06.15 =
+* Packing slip and export MyParcel.
+
+= 23.06.11 =
+* Fix bug crash app.
+
+= 23.06.09 =
+* Integration with WooCommerce Attribute Swatches by Iconic.
+
+= 23.05.19 =
+* Use WC_Points_Rewards_Manager namespace.
+
+= 23.05.12 =
+* Handle case create more than 1 suborder when add payments.
+
+= 23.03.24 =
+* Fix bug crash app.
+
+= 23.03.14 =
+* Fix bug cannot integrate with woocommerce gift card.
+
+= 23.02.09 =
+* Show total paid and remain in order detail.
+
+= 23.01.19 =
+* Update key columns in order list.
+
+= 23.01.18 =
+* Add 'paid amount' column in order list screen.
+
+= 23.01.03 =
+* Add 'order from' and 'payment status' columns in order list screen.
+
+= 22.12.21 =
+* Update php syntax.
+
+= 22.12.14 =
+* Update variations image url.
+
+= 22.11.08 =
+* Update variations response data.
 
 = 22.10.18 =
 * Add settings screen.
