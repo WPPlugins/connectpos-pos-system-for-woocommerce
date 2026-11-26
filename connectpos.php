@@ -1,10 +1,10 @@
 <?php
 /**
- * Plugin Name: ConnectPOS for fashion stores | Point of Sale for WooCommerce
+ * Plugin Name: ConnectPOS | Point of Sale for WooCommerce
  * Description: Integrate WooCommerce with ConnectPOS.
  * Author: ConnectPOS
  * Author URI: https://github.com/devconnectpos
- * version: 23.10.12
+ * version: 26.11.26
  * Text Domain: https://connectpos.com
  *
  * @package ConnectPOS
@@ -24,6 +24,8 @@ include __DIR__ . '/Helper/Cpos_Database.php';
 include __DIR__ . '/Integration/Cpos_Integrate.php';
 // Settings
 include __DIR__ . '/admin/Cpos_Settings.php';
+
+register_deactivation_hook( __FILE__, array( 'ConnectPOS\Settings\Cpos_Settings', 'cp_notify_deactivation' ) );
 
 ConnectPOS\Settings\Cpos_Settings::$admin_plugin_path = plugin_dir_url( __FILE__ );
 $integration = new ConnectPOS\Integration\Cpos_Integrate();

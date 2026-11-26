@@ -53,6 +53,17 @@ class Cpos_Settings {
       }
     }
 
+    public static function cp_notify_deactivation() {
+      $endpoint = apply_filters( 'connectpos_uninstall_endpoint', 'https://webhooks.connectpos.com/woocommerce/uninstall' );
+
+      wp_remote_post( $endpoint, array(
+        'blocking' => false,
+        'timeout'  => 3,
+        'headers'  => array( 'Content-Type' => 'application/json' ),
+        'body'     => wp_json_encode( array( 'site_url' => home_url() ) ),
+      ) );
+    }
+
     /**
      * Additional styles.
      *

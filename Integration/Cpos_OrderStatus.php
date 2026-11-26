@@ -48,7 +48,9 @@ class Cpos_OrderStatus {
                 [
                     'methods'             => WP_REST_Server::CREATABLE,
                     'callback'            => array( $this, 'cpos_create' ),
-                    'permission_callback' => '__return_true',
+                    'permission_callback' => function () {
+                        return wc_rest_check_manager_permissions( 'settings', 'create' );
+                    },
                     'args'                => [
                         'name' => [ 'description' => __( 'Status name' ), 'required' => true, 'type' => 'string', ],
                         'slug' => [ 'description' => __( 'Status slug' ), 'required' => true, 'type' => 'string', ],
@@ -61,7 +63,9 @@ class Cpos_OrderStatus {
                 [
                     'methods'             => WP_REST_Server::EDITABLE,
                     'callback'            => array( $this, 'cpos_update' ),
-                    'permission_callback' => '__return_true',
+                    'permission_callback' => function () {
+                        return wc_rest_check_manager_permissions( 'settings', 'edit' );
+                    },
                     'args'                => [
                         'name' => [ 'description' => __( 'Status name' ), 'required' => true, 'type' => 'string', ],
                         'slug' => [ 'description' => __( 'Status slug' ), 'required' => true, 'type' => 'string', ],
@@ -75,7 +79,9 @@ class Cpos_OrderStatus {
                 [
                     'methods'             => WP_REST_Server::DELETABLE,
                     'callback'            => array( $this, 'cpos_delete' ),
-                    'permission_callback' => '__return_true',
+                    'permission_callback' => function () {
+                        return wc_rest_check_manager_permissions( 'settings', 'delete' );
+                    },
                     'args'                => [
                         'slug' => [ 'description' => __( 'Status slug' ), 'required' => true, 'type' => 'string', ],
                     ]

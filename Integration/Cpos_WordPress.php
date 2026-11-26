@@ -31,7 +31,9 @@ class Cpos_WordPress {
             register_rest_route( 'wc/v3', 'timezone', array(
                 'methods'             => WP_REST_SERVER::READABLE,
                 'callback'            => array( $this, 'cpwp_get_current_timezone' ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => function () {
+                    return wc_rest_check_manager_permissions( 'settings', 'read' );
+                },
             ) );
             new WC_REST_Authentication();
         } );
